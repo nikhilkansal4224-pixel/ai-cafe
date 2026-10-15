@@ -72,3 +72,47 @@ npx serve -l 5173 .
 ```
 
 Open your browser to: **[http://localhost:5173](http://localhost:5173)**
+
+---
+
+## ⚡ Supabase Live Database Integration
+
+The website is connected directly to a live **Supabase PostgreSQL** database (`https://ethjhohikzkjkvbqzvgm.supabase.co`):
+
+| Supabase Table | Purpose | Connected Frontend Flow |
+| :--- | :--- | :--- |
+| `public.reservations` | Table booking records | [reservations.html](file:///Users/nikhil/Downloads/ai%20cafe/reservations.html) |
+| `public.orders` | E-commerce orders & bag snapshots | [cart.html](file:///Users/nikhil/Downloads/ai%20cafe/cart.html) |
+| `public.contact_messages` | Customer & wholesale inquiries | [contact.html](file:///Users/nikhil/Downloads/ai%20cafe/contact.html) |
+| `public.reviews` | Customer reviews & ratings | [reviews.html](file:///Users/nikhil/Downloads/ai%20cafe/reviews.html) |
+| `public.event_inquiries` | Private buyout proposals | [events.html](file:///Users/nikhil/Downloads/ai%20cafe/events.html) |
+| `public.job_applications` | Barista & roaster careers | [careers.html](file:///Users/nikhil/Downloads/ai%20cafe/careers.html) |
+| `public.newsletter_subscribers` | Weekly dispatch emails | [blog.html](file:///Users/nikhil/Downloads/ai%20cafe/blog.html) |
+
+All tables feature **Row-Level Security (RLS)** policies configured for public anonymous insertions and selective reads.
+
+---
+
+## 🌐 Deploy to Vercel
+
+The project includes an optimized [`vercel.json`](file:///Users/nikhil/Downloads/ai%20cafe/vercel.json) configuration with clean URLs and asset caching.
+
+### Option A: Deploy via Vercel CLI
+Run the following in the project root:
+```bash
+npx vercel
+# For production deployment:
+npx vercel --prod
+```
+
+### Option B: Deploy via GitHub / Vercel Dashboard
+1. Push this repository to GitHub:
+   ```bash
+   git remote add origin https://github.com/<your-username>/solaris-cafe.git
+   git branch -M main
+   git push -u origin main
+   ```
+2. In the [Vercel Dashboard](https://vercel.com/new), select **Import Project** and pick your repository.
+3. Keep default settings (Framework Preset: **Other** or leave blank).
+4. Click **Deploy**! Vercel will deploy all 22 pages with clean URLs (`/menu`, `/shop`, `/reservations`, etc.) instantly.
+
