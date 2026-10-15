@@ -52,7 +52,7 @@
   <section class="section">
     <div class="container">
       
-      <div class="bento-grid">
+      <div class="bento-grid" id="reviewsGrid">
         
         <!-- Bento Score Card (Span 4) -->
         <div class="bento-card col-span-4 bg-sand" style="text-align: center; justify-content: center; padding: 2.5rem 1.5rem;">
@@ -200,12 +200,42 @@
         <button type="submit" class="btn btn-primary" style="width: 100%;">Submit Review &rarr;</button>
       </form>
       <script>
+        function createReviewCard(review) {
+          const card = document.createElement('div');
+          card.className = 'bento-card col-span-4 bg-white';
+          const stars = '&#9733;'.repeat(Math.max(1, Math.min(5, review.rating || 5)));
+          card.innerHTML = `
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                <div style="color: var(--accent);">${stars}</div>
+                <span class="badge badge-botanical" style="font-size: 0.7rem;">Verified Review</span>
+              </div>
+              <p style="font-style: italic; font-size: 0.9rem; margin-bottom: 0.75rem;">
+                &ldquo;${review.comment}&rdquo;
+              </p>
+            </div>
+            <div class="bento-footer">
+              <div>
+                <strong style="font-size: 0.85rem;">${review.name}</strong>
+                <span style="display: block; font-size: 0.75rem; color: var(--text-light);">${review.location_or_product || 'Solaris Guest'}</span>
+              </div>
+            </div>
+          `;
+          return card;
+        }
+
         async function handleReviewSubmit(e) {
           e.preventDefault();
           const rating = parseInt(document.getElementById('reviewRating').value) || 5;
           const name = document.getElementById('reviewName').value;
           const locationOrProduct = document.getElementById('reviewLoc').value;
           const comment = document.getElementById('reviewComment').value;
+
+          const grid = document.getElementById('reviewsGrid');
+          if (grid) {
+            const newCard = createReviewCard({ rating, name, location_or_product: locationOrProduct, comment });
+            grid.appendChild(newCard);
+          }
 
           if (typeof saveReviewToSupabase === 'function') {
             await saveReviewToSupabase({ name, rating, locationOrProduct, comment });
@@ -214,6 +244,25 @@
           document.getElementById('writeReviewModal').classList.remove('open');
           document.getElementById('newReviewForm').reset();
         }
+
+        async function loadSupabaseReviews() {
+          if (typeof fetchReviewsFromSupabase === 'function') {
+            const reviews = await fetchReviewsFromSupabase();
+            const grid = document.getElementById('reviewsGrid');
+            if (reviews && reviews.length > 0 && grid) {
+              // Add any reviews not already in static HTML
+              reviews.slice(0, 6).forEach(r => {
+                if (!document.body.innerText.includes(r.comment.slice(0, 30))) {
+                  grid.appendChild(createReviewCard(r));
+                }
+              });
+            }
+          }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+          setTimeout(loadSupabaseReviews, 1000);
+        });
       </script>
     </div>
   </div>
@@ -276,6 +325,7 @@
   <div class="cart-drawer-overlay" id="cartDrawerOverlay" data-close-cart-drawer></div>
   <aside class="cart-drawer" id="cartDrawer"><div class="cart-drawer-header"><h3>Your Bag</h3><button class="modal-close" data-close-cart-drawer>&times;</button></div><div class="cart-drawer-items" id="cartDrawerItems"></div><div class="cart-drawer-footer"><div style="display:flex;justify-content:space-between;margin-bottom:1rem;"><span>Subtotal:</span><strong id="drawerSubtotal" style="color:var(--accent);">$0.00</strong></div><a href="cart.html" class="btn btn-primary" style="width:100%;">Proceed to Checkout</a></div></aside>
 
+  <script src="assets/js/supabase-client.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>

@@ -3,8 +3,8 @@
  * Manages Cart State, All 22 Pages Directory Modal, Search, Interactive Calculators, & Supabase
  */
 
-// Load Supabase Integration Client across all 22 pages
-if (typeof document !== 'undefined') {
+// Ensure Supabase Integration Client is loaded if not already present
+if (typeof document !== 'undefined' && !document.querySelector('script[src*="supabase-client.js"]')) {
   const sbScript = document.createElement('script');
   sbScript.src = 'assets/js/supabase-client.js';
   document.head.appendChild(sbScript);

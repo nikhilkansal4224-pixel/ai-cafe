@@ -400,10 +400,25 @@
 
       </div>
 
+      <!-- Newsletter Bento Subscriber -->
+      <div class="bento-card col-span-12 bg-white" style="border: 1px solid var(--border); margin-top: 2rem; padding: 2.25rem 2rem;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem;">
+          <div style="max-width: 540px;">
+            <span class="badge badge-accent" style="margin-bottom: 0.5rem;">The Solaris Gazette</span>
+            <h3 style="margin-bottom: 0.35rem;">Fresh Roasts & Tasting Notes to Your Inbox</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0;">Subscribe for early access to limited micromill harvests, brew guides, and 10% off your first coffee order.</p>
+          </div>
+          <form onsubmit="handleHomeNewsletter(event)" style="display: flex; gap: 0.5rem; flex-wrap: wrap; width: 100%; max-width: 420px;">
+            <input type="email" id="homeNewsletterEmail" class="form-control" placeholder="Enter your email address..." required style="flex: 1; min-width: 220px;">
+            <button type="submit" class="btn btn-primary">Subscribe</button>
+          </form>
+        </div>
+      </div>
+
       <div style="text-align: center; margin-top: 2.5rem;">
         <button class="btn btn-primary btn-lg" onclick="openPagesModal()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
-          Open Quick Jump Modal
+          Open Quick Jump Modal (All 22 Pages)
         </button>
       </div>
     </div>
@@ -589,6 +604,19 @@
     </div>
   </div>
 
+  <script src="assets/js/supabase-client.js"></script>
   <script src="assets/js/main.js"></script>
+  <script>
+    async function handleHomeNewsletter(e) {
+      e.preventDefault();
+      const email = document.getElementById('homeNewsletterEmail').value.trim();
+      if (!email) return;
+      if (typeof saveNewsletterSubscriber === 'function') {
+        await saveNewsletterSubscriber(email);
+      }
+      showToast('Welcome to Solaris! 10% discount code sent to ' + email);
+      document.getElementById('homeNewsletterEmail').value = '';
+    }
+  </script>
 </body>
 </html>

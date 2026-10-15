@@ -141,31 +141,36 @@
           <div class="grid-2">
             <div class="form-group">
               <label class="form-label">First Name</label>
-              <input type="text" class="form-control" required value="Elena">
+              <input type="text" id="chkFirstName" class="form-control" required value="Elena">
             </div>
             <div class="form-group">
               <label class="form-label">Last Name</label>
-              <input type="text" class="form-control" required value="Rostova">
+              <input type="text" id="chkLastName" class="form-control" required value="Rostova">
             </div>
           </div>
 
           <div class="form-group">
+            <label class="form-label">Email Address (for order tracking)</label>
+            <input type="email" id="chkEmail" class="form-control" required value="elena@example.com">
+          </div>
+
+          <div class="form-group">
             <label class="form-label">Delivery Street Address</label>
-            <input type="text" class="form-control" required value="142 Mercer St, Apt 4B">
+            <input type="text" id="chkAddress" class="form-control" required value="142 Mercer St, Apt 4B">
           </div>
 
           <div class="grid-3">
             <div class="form-group">
               <label class="form-label">City</label>
-              <input type="text" class="form-control" required value="New York">
+              <input type="text" id="chkCity" class="form-control" required value="New York">
             </div>
             <div class="form-group">
               <label class="form-label">State</label>
-              <input type="text" class="form-control" required value="NY">
+              <input type="text" id="chkState" class="form-control" required value="NY">
             </div>
             <div class="form-group">
               <label class="form-label">ZIP Code</label>
-              <input type="text" class="form-control" required value="10012">
+              <input type="text" id="chkZip" class="form-control" required value="10012">
             </div>
           </div>
 
@@ -187,11 +192,11 @@
         <span class="badge badge-botanical" style="margin-bottom: 0.5rem;">Order Confirmed</span>
         <h2>Thank You For Your Order!</h2>
         <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 1.5rem;">
-          Order <strong>#SOLARIS-9482</strong> has been placed. We will roast and pack your coffee in Brooklyn, emailing your tracking number upon dispatch.
+          Order <strong id="receiptOrderNum">#SOLARIS-9482</strong> has been placed. We will roast and pack your coffee in Brooklyn, emailing your tracking number upon dispatch.
         </p>
 
         <div style="background-color: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.25rem; text-align: left; font-size: 0.88rem; margin-bottom: 1.5rem;">
-          <strong>Shipping To:</strong> Elena Rostova • 142 Mercer St, Apt 4B, New York, NY 10012<br>
+          <strong>Shipping To:</strong> <span id="receiptShippingTo">Elena Rostova • 142 Mercer St, Apt 4B, New York, NY 10012</span><br>
           <strong>Shipping Method:</strong> USPS Priority Carbon-Neutral (2-3 business days)<br>
           <strong>Packaging:</strong> 100% Home-Compostable Sealed Pouch
         </div>
@@ -263,6 +268,7 @@
   <div class="cart-drawer-overlay" id="cartDrawerOverlay" data-close-cart-drawer></div>
   <aside class="cart-drawer" id="cartDrawer"><div class="cart-drawer-header"><h3>Your Bag</h3><button class="modal-close" data-close-cart-drawer>&times;</button></div><div class="cart-drawer-items" id="cartDrawerItems"></div><div class="cart-drawer-footer"><div style="display:flex;justify-content:space-between;margin-bottom:1rem;"><span>Subtotal:</span><strong id="drawerSubtotal" style="color:var(--accent);">$0.00</strong></div><a href="cart.html" class="btn btn-primary" style="width:100%;">Proceed to Checkout</a></div></aside>
 
+  <script src="assets/js/supabase-client.js"></script>
   <script src="assets/js/main.js"></script>
   <script>
     let discountPercent = 0;
@@ -360,13 +366,23 @@
 
       const itemsSnapshot = [...CartState.items];
 
+      const fName = document.getElementById('chkFirstName').value.trim();
+      const lName = document.getElementById('chkLastName').value.trim();
+      const customerName = `${fName} ${lName}`.trim() || 'Elena Rostova';
+      const email = document.getElementById('chkEmail').value.trim() || 'guest@example.com';
+      const address = document.getElementById('chkAddress').value.trim();
+      const city = document.getElementById('chkCity').value.trim();
+      const state = document.getElementById('chkState').value.trim();
+      const zip = document.getElementById('chkZip').value.trim();
+      const shippingAddress = `${address}, ${city}, ${state} ${zip}`.trim();
+
       // Save order to Supabase
       if (typeof saveOrderToSupabase === 'function') {
         await saveOrderToSupabase({
           orderNumber: orderNum,
-          customerName: "Elena Rostova",
-          email: "elena@example.com",
-          shippingAddress: "142 Mercer St, Apt 4B, New York, NY 10012",
+          customerName: customerName,
+          email: email,
+          shippingAddress: shippingAddress,
           items: itemsSnapshot,
           subtotal: parseFloat(subtotal.toFixed(2)),
           discount: parseFloat(discount.toFixed(2)),
@@ -374,6 +390,12 @@
           total: parseFloat(total.toFixed(2))
         });
       }
+
+      // Update receipt UI elements
+      const recNum = document.getElementById('receiptOrderNum');
+      if (recNum) recNum.textContent = '#' + orderNum;
+      const recShip = document.getElementById('receiptShippingTo');
+      if (recShip) recShip.textContent = `${customerName} • ${shippingAddress}`;
 
       document.getElementById('checkoutStepForm').style.display = 'none';
       document.getElementById('checkoutReceiptView').style.display = 'block';
