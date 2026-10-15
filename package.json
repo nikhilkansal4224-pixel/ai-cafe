@@ -1,0 +1,22 @@
+{
+  "name": "solaris-artisan-cafe",
+  "version": "1.0.0",
+  "description": "Solaris Café & Roastery - 22-Page Specialty Coffee & Culinary Experience Website connected to Supabase and Vercel Deployable",
+  "scripts": {
+    "dev": "npx -y serve -l 5173 .",
+    "start": "npx -y serve -l 5173 .",
+    "build": "echo 'Solaris Cafe static assets ready for Vercel deployment.'",
+    "deploy": "npx -y vercel --prod"
+  },
+  "keywords": [
+    "cafe",
+    "specialty-coffee",
+    "roastery",
+    "bakery",
+    "bento-grid",
+    "supabase",
+    "vercel"
+  ],
+  "author": "Solaris Café",
+  "license": "ISC"
+}

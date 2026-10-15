@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solaris Café & Roastery | Artisanal Specialty Coffee & Viennoiserie</title>
+  <meta name="description" content="Experience masterfully roasted single-origin coffees, handmade sourdough viennoiserie, and mindful hospitality arranged in modern bento grid layouts.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-bar">
+    <span>Complimentary shipping on whole bean orders over $45 • Use code <strong>FIRSTSIP</strong> for 15% off your first bag. <a href="shop.html">Shop Beans</a></span>
+  </div>
+
+  <!-- Main Header -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand-logo">
+        <svg viewBox="0 0 24 24"><path d="M18.5 3H6c-1.1 0-2 .9-2 2v5.71c0 3.83 2.95 7.18 6.78 7.29 3.96.12 7.22-3.06 7.22-7V9h.5c1.93 0 3.5-1.57 3.5-3.5S20.43 3 18.5 3zm-2 6V5h2c.83 0 1.5.67 1.5 1.5S19.33 8 18.5 8H16.5v1zM4 19h16v2H4z"/></svg>
+        <div>
+          <span class="brand-name">SOLARIS</span>
+          <span class="brand-tagline">Café & Roastery</span>
+        </div>
+      </a>
+
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link active">Home</a>
+        <a href="menu.html" class="nav-link">Menu</a>
+        <a href="roastery.html" class="nav-link">Roastery</a>
+        <a href="shop.html" class="nav-link">Shop</a>
+        <a href="reservations.html" class="nav-link">Reservations</a>
+        <a href="locations.html" class="nav-link">Locations</a>
+        <a href="blog.html" class="nav-link">Journal</a>
+      </nav>
+
+      <div class="nav-actions">
+        <!-- 22 Pages Directory Button -->
+        <button class="all-pages-trigger" onclick="openPagesModal()" title="Explore all 22 pages">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+          <span>All 22 Pages</span>
+        </button>
+
+        <!-- Search Button -->
+        <button class="icon-btn" onclick="openSearchModal()" title="Search site">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </button>
+
+        <!-- Cart Button -->
+        <button class="icon-btn" onclick="openCartDrawer()" title="View shopping bag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+          <span class="cart-badge">2</span>
+        </button>
+
+        <a href="reservations.html" class="btn btn-primary btn-sm">Book a Table</a>
+        <button class="mobile-toggle" id="mobileNavToggle" aria-label="Toggle navigation">&#9776;</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       HERO BENTO GRID (Flagship Bento Showcase • 100% Flat Light Aesthetic)
+       ========================================================================= -->
+  <section class="section" style="padding-top: 3rem;">
+    <div class="container">
+      
+      <div class="bento-grid">
+        
+        <!-- Bento 1: Main Welcome Banner (Span 8) -->
+        <div class="bento-card col-span-8 bg-sand" style="padding: 3rem 2.5rem;">
+          <div>
+            <span class="bento-tag badge-accent">Artisanal Terroir & Bakehouse</span>
+            <h1 style="margin-bottom: 1.25rem;">Where natural morning sunlight meets unhurried single-origin craft.</h1>
+            <p class="lead" style="max-width: 620px; margin-bottom: 2rem;">
+              Solaris connects highland family farmers directly with our zero-emissions electric roastery in Brooklyn. Every cup is brewed to highlight fruit, florals, and transparent sweetness.
+            </p>
+          </div>
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <a href="menu.html" class="btn btn-primary btn-lg">Explore Daily Menu</a>
+            <a href="shop.html" class="btn btn-secondary btn-lg">Order Whole Beans</a>
+            <button class="btn btn-outline btn-lg" onclick="openPagesModal()">22 Site Pages</button>
+          </div>
+        </div>
+
+        <!-- Bento 2: Roaster in Action (Span 4) -->
+        <div class="bento-card col-span-4 bg-white">
+          <div>
+            <span class="bento-tag badge-gold">Live From The Lab</span>
+            <img src="assets/images/pourover_brew.jpg" alt="Barista brewing pour over coffee" class="bento-img" style="aspect-ratio: 16/10;">
+            <h4 style="margin-bottom: 0.35rem;">Today's Single-Origin Feature</h4>
+            <p style="font-size: 0.88rem; margin-bottom: 0.5rem;"><strong>Gedeb Yirgacheffe, Ethiopia</strong> • Anaerobic Natural process with notes of bergamot & wild blueberry.</p>
+          </div>
+          <div class="bento-footer">
+            <span style="font-size: 0.82rem; color: var(--botanical); font-weight: 600;">&#9679; Roasting Batch #418</span>
+            <a href="product-detail.html" class="btn btn-sm btn-outline">Taste &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Bento 3: Organic Viennoiserie (Span 4) -->
+        <div class="bento-card col-span-4 bg-accent-soft">
+          <div>
+            <span class="bento-tag badge-accent">Daily Bakehouse</span>
+            <img src="assets/images/pastries_display.jpg" alt="Artisan baked goods and croissants" class="bento-img" style="aspect-ratio: 16/10;">
+            <h4 style="margin-bottom: 0.35rem;">72-Hour Laminated Dough</h4>
+            <p style="font-size: 0.88rem;">Hand-folded with cultured Normandy butter. Fresh cardamom buns and pain au chocolat out of the oven every 45 minutes.</p>
+          </div>
+          <div class="bento-footer">
+            <span style="font-weight: 700; color: var(--accent);">$5.00 – $6.50</span>
+            <a href="menu.html" class="btn btn-sm btn-primary">Bakery Menu &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Bento 4: Direct Trade Metric & Sourcing (Span 4) -->
+        <div class="bento-card col-span-4 bg-botanical-soft">
+          <div>
+            <span class="bento-tag badge-botanical">Sourcing Transparency</span>
+            <div class="bento-stat" style="color: var(--botanical);">+250%</div>
+            <h4 style="margin-bottom: 0.5rem;">Above Fairtrade Minimums</h4>
+            <p style="font-size: 0.88rem;">We bypass export intermediaries, purchasing directly from 12 family estates in Colombia, Kenya, and Guatemala at prices that sustain multi-generational farming.</p>
+          </div>
+          <div class="bento-footer">
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Certified B-Corp 2026</span>
+            <a href="sustainability.html" class="btn btn-sm btn-outline">Our Pledge &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Bento 5: Instant Table Booking Widget (Span 4) -->
+        <div class="bento-card col-span-4 bg-white" style="border: 2px solid var(--accent-border);">
+          <div>
+            <span class="bento-tag badge-neutral">Quick Reservation</span>
+            <h4 style="margin-bottom: 0.5rem;">Join Us For Morning Fika</h4>
+            <p style="font-size: 0.88rem; margin-bottom: 1.25rem;">Reserve an intimate table, sunlit patio booth, or front-row barista counter stool across our 3 locations.</p>
+            
+            <div style="background-color: var(--bg-secondary); padding: 0.85rem; border-radius: var(--radius-sm); margin-bottom: 1rem; font-size: 0.85rem;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+                <span>Locations:</span>
+                <strong>SoHo • Brooklyn • Garden</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span>Walk-ins:</span>
+                <strong style="color: var(--botanical);">40% Space Reserved</strong>
+              </div>
+            </div>
+          </div>
+          <div>
+            <a href="reservations.html" class="btn btn-primary btn-sm" style="width: 100%;">Book a Table Online &rarr;</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       SIGNATURE OFFERINGS BENTO GRID
+       ========================================================================= -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Curated Provisions</span>
+        <h2>The Solaris Craft Bento Collection</h2>
+        <p class="section-subtitle">Roasted single-origins, precision equipment, and slow brew rituals tailored for your sensory experience.</p>
+      </div>
+
+      <div class="bento-grid">
+        
+        <!-- Large Card: Mount Kenya Peaberry Reserve (Span 7, Row 2) -->
+        <div class="bento-card col-span-7 bg-white">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <span class="bento-tag badge-gold">Specialty Reserve • 90.5 Cup Score</span>
+              <span style="font-size: 0.82rem; color: var(--text-light); text-transform: uppercase;">Direct Trade 2026</span>
+            </div>
+            <img src="assets/images/coffee_bag.jpg" alt="Artisan specialty coffee bag" class="bento-img" style="aspect-ratio: 16/9; max-height: 280px;">
+            <h3 style="margin-bottom: 0.5rem;"><a href="product-detail.html">Mount Kenya Peaberry Reserve</a></h3>
+            <p style="font-size: 0.95rem; margin-bottom: 1rem;">
+              Rare single round seed harvested at 2,000m on the volcanic slopes of Mount Kenya. Boasting brilliant notes of blackcurrant, blood orange, and raw demerara sugar with sparkling phosphoric acidity.
+            </p>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem;">
+              <span class="badge badge-neutral">Light Nordic Roast</span>
+              <span class="badge badge-neutral">Double Washed</span>
+              <span class="badge badge-neutral">SL-28 & SL-34</span>
+            </div>
+          </div>
+          <div class="bento-footer">
+            <strong style="font-size: 1.5rem; color: var(--accent);">$28.00</strong>
+            <div style="display: flex; gap: 0.5rem;">
+              <a href="product-detail.html" class="btn btn-secondary btn-sm">Customize Grind</a>
+              <button class="btn btn-primary btn-sm" onclick="CartState.addItem({id: 'kenya-peaberry-bento', title: 'Mount Kenya Peaberry Reserve', price: 28, size: '250g', grind: 'Whole Bean'})">+ Add to Bag</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Medium Card: Interactive Brew Timer & Guide (Span 5) -->
+        <div class="bento-card col-span-5 bg-sand">
+          <div>
+            <span class="bento-tag badge-accent">Interactive Barista Tool</span>
+            <h3 style="margin-bottom: 0.5rem;">Live Brew Timer & Ratio Calculator</h3>
+            <p style="font-size: 0.9rem; margin-bottom: 1rem;">
+              Dial in the golden 1:16.6 extraction ratio at home. Includes live phase audio-visual prompts for blooming, pulse pouring, and drawdown.
+            </p>
+            <div style="background-color: #FFFFFF; border: 1px solid var(--border); padding: 1rem; border-radius: var(--radius-sm); text-align: center; margin-bottom: 1rem;">
+              <div style="font-family: var(--font-serif); font-size: 2.2rem; font-weight: 700; color: var(--text-main);">03:15</div>
+              <div style="font-size: 0.78rem; color: var(--accent); font-weight: 600;">Target V60 Extraction Time</div>
+            </div>
+          </div>
+          <div>
+            <a href="brew-guides.html" class="btn btn-outline btn-sm" style="width: 100%;">Open Interactive Brew Guides &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Small Card 1: Oat Velvet Flat White (Span 5) -->
+        <div class="bento-card col-span-5 bg-white">
+          <div style="display: flex; gap: 1rem; align-items: center;">
+            <img src="assets/images/latte_art.jpg" alt="Specialty latte art" style="width: 100px; height: 100px; border-radius: var(--radius-md); object-fit: cover;">
+            <div>
+              <span class="badge badge-accent" style="margin-bottom: 0.25rem;">Barista Favorite</span>
+              <h4 style="margin: 0.2rem 0;">Oat Velvet Flat White</h4>
+              <p style="font-size: 0.82rem; margin: 0; color: var(--text-muted);">Double ristretto with micro-foamed organic oat milk.</p>
+            </div>
+          </div>
+          <div class="bento-footer" style="margin-top: 1rem; padding-top: 0.75rem;">
+            <strong style="color: var(--accent); font-size: 1.1rem;">$6.50</strong>
+            <button class="btn btn-sm btn-primary" onclick="CartState.addItem({id: 'oat-flat-white-bento', title: 'Oat Velvet Flat White', price: 6.50, size: '6oz', grind: 'Espresso Bar', img: 'assets/images/latte_art.jpg'})">+ Quick Order</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       EXPERIENCE & SPACES BENTO GRID
+       ========================================================================= -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Our Atmosphere</span>
+        <h2>Sunlit Sanctuaries & Coffee Community</h2>
+        <p class="section-subtitle">Designed with warm Scandinavian lime-wash walls, natural oak wood, and acoustic calm.</p>
+      </div>
+
+      <div class="bento-grid">
+        
+        <!-- Bento 1: Flagship Cafe Interior (Span 8) -->
+        <div class="bento-card col-span-8 bg-white" style="padding: 2rem;">
+          <div>
+            <span class="bento-tag badge-neutral">Architecture & Space</span>
+            <img src="assets/images/hero_cafe.jpg" alt="Minimalist light cafe interior" class="bento-img" style="aspect-ratio: 16/9; max-height: 320px;">
+            <h3 style="margin-bottom: 0.5rem;">SoHo Flagship, Brooklyn Lab & Downtown Garden</h3>
+            <p style="font-size: 0.92rem; margin-bottom: 1rem;">
+              Each of our three cafes is acoustically tuned for reading, relaxed conversations, and creative focus. Featuring high-speed fiber Wi-Fi, abundant natural daylight, and pet-friendly outdoor spaces.
+            </p>
+          </div>
+          <div class="bento-footer">
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Open 7:00 AM – 7:00 PM Daily</span>
+            <a href="locations.html" class="btn btn-sm btn-secondary">Explore All 3 Locations &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Bento 2: Private Events & Buyouts (Span 4) -->
+        <div class="bento-card col-span-4 bg-sand">
+          <div>
+            <span class="bento-tag badge-accent">Host With Us</span>
+            <h3 style="margin-bottom: 0.5rem;">Private Events & Catering</h3>
+            <p style="font-size: 0.88rem; margin-bottom: 1.25rem;">
+              Host evening cocktail & coffee buyouts, team latte art workshops, or book our mobile espresso cart for your wedding or design summit.
+            </p>
+            <div style="background-color: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem; font-size: 0.85rem; margin-bottom: 1rem;">
+              <div>&#10003; Full cafe buyouts up to 75 guests</div>
+              <div>&#10003; Mobile 2-group La Marzocco cart</div>
+              <div>&#10003; Hands-on cupping masterclasses</div>
+            </div>
+          </div>
+          <div>
+            <a href="events.html" class="btn btn-primary btn-sm" style="width: 100%;">Event Packages & Calculator &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Bento 3: Coffee Subscription Club (Span 4) -->
+        <div class="bento-card col-span-4 bg-accent-soft">
+          <div>
+            <span class="bento-tag badge-gold">Coffee Club</span>
+            <h4 style="margin-bottom: 0.4rem;">Never Run Out of Fresh Beans</h4>
+            <p style="font-size: 0.85rem;">Save 15% on every bag, receive rare micro-lot surprises, and enjoy free door-to-door delivery on your schedule.</p>
+          </div>
+          <div class="bento-footer">
+            <span style="font-size: 0.82rem; font-weight: 700; color: var(--accent);">From $19 / bag</span>
+            <a href="subscriptions.html" class="btn btn-sm btn-primary">Build Plan &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Bento 4: Sustainability & 0% Carbon (Span 4) -->
+        <div class="bento-card col-span-4 bg-botanical-soft">
+          <div>
+            <span class="bento-tag badge-botanical">Zero Waste</span>
+            <h4 style="margin-bottom: 0.4rem;">100% Compostable Packaging</h4>
+            <p style="font-size: 0.85rem;">All retail bags and takeaway cups degrade into organic compost within 90 days. Powered by our closed-loop solar roaster.</p>
+          </div>
+          <div class="bento-footer">
+            <span style="font-size: 0.8rem; color: var(--botanical); font-weight: 600;">Zero Direct Carbon</span>
+            <a href="sustainability.html" class="btn btn-sm btn-outline">Read Impact &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Bento 5: Acclaim & Reviews (Span 4) -->
+        <div class="bento-card col-span-4 bg-white">
+          <div>
+            <span class="bento-tag badge-neutral">Press Acclaim</span>
+            <div style="color: var(--accent); margin-bottom: 0.35rem; font-size: 1.1rem;">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+            <p style="font-size: 0.88rem; font-style: italic; margin-bottom: 0.75rem;">
+              "Solaris sets a new high-water mark for American specialty coffee. Extraordinary coffee without an ounce of pretension."
+            </p>
+          </div>
+          <div class="bento-footer">
+            <strong style="font-size: 0.82rem;">Food & Wine Magazine</strong>
+            <a href="reviews.html" class="btn btn-sm btn-secondary">All Reviews &rarr;</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       ALL 22 PAGES BENTO DIRECTORY SECTION
+       ========================================================================= -->
+  <section class="section section-alt" style="border-top: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">Site Architecture</span>
+        <h2>Explore All 22 Production Pages</h2>
+        <p class="section-subtitle">Every facet of our full-stack specialty coffee platform is organized into 4 intuitive bento modules below.</p>
+      </div>
+
+      <div class="bento-grid">
+        
+        <!-- Bento Module 1: Dine & Drink (Span 3) -->
+        <div class="bento-card col-span-3 bg-white" style="border-top: 3px solid var(--accent);">
+          <div>
+            <span class="bento-tag badge-accent">1. Dine & Drink</span>
+            <h4 style="margin-bottom: 0.75rem;">Culinary & Tables</h4>
+            <ul class="dir-list">
+              <li><a href="index.html" class="dir-link" style="background-color: var(--bg-secondary);">1. Home Showcase <span>Flagship bento layout</span></a></li>
+              <li><a href="menu.html" class="dir-link">2. Full Cafe Menu <span>Espresso & bakery</span></a></li>
+              <li><a href="reservations.html" class="dir-link">3. Reservations <span>Table booking engine</span></a></li>
+              <li><a href="events.html" class="dir-link">4. Private Events <span>Buyout & catering</span></a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bento Module 2: Coffee & Craft (Span 3) -->
+        <div class="bento-card col-span-3 bg-white" style="border-top: 3px solid var(--gold);">
+          <div>
+            <span class="bento-tag badge-gold">2. Coffee & Craft</span>
+            <h4 style="margin-bottom: 0.75rem;">Roasting & Gear</h4>
+            <ul class="dir-list">
+              <li><a href="roastery.html" class="dir-link">5. Artisan Roastery <span>Single-origin terroir</span></a></li>
+              <li><a href="shop.html" class="dir-link">6. Online Store <span>Beans & brew equipment</span></a></li>
+              <li><a href="product-detail.html" class="dir-link">7. Product Customizer <span>Kenya Peaberry Reserve</span></a></li>
+              <li><a href="brew-guides.html" class="dir-link">8. Brew Guides <span>Live timer & ratio tool</span></a></li>
+              <li><a href="subscriptions.html" class="dir-link">9. Subscriptions <span>Recurring bean club</span></a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bento Module 3: About & Community (Span 3) -->
+        <div class="bento-card col-span-3 bg-white" style="border-top: 3px solid var(--botanical);">
+          <div>
+            <span class="bento-tag badge-botanical">3. About & People</span>
+            <h4 style="margin-bottom: 0.75rem;">Heritage & Team</h4>
+            <ul class="dir-list">
+              <li><a href="about.html" class="dir-link">10. Our Story <span>Founders & milestones</span></a></li>
+              <li><a href="locations.html" class="dir-link">11. Our 3 Locations <span>SoHo, Brooklyn, Garden</span></a></li>
+              <li><a href="team.html" class="dir-link">12. Meet The Team <span>Q-graders & chefs</span></a></li>
+              <li><a href="sustainability.html" class="dir-link">13. Sustainability <span>Direct trade impact</span></a></li>
+              <li><a href="careers.html" class="dir-link">14. Careers <span>Open barista & roaster jobs</span></a></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bento Module 4: Journal & Checkout (Span 3) -->
+        <div class="bento-card col-span-3 bg-white" style="border-top: 3px solid #63564C;">
+          <div>
+            <span class="bento-tag badge-neutral">4. Journal & Care</span>
+            <h4 style="margin-bottom: 0.75rem;">Articles & Order</h4>
+            <ul class="dir-list">
+              <li><a href="reviews.html" class="dir-link">15. Reviews & Press <span>Customer ratings</span></a></li>
+              <li><a href="blog.html" class="dir-link">16. The Journal <span>Coffee extraction essays</span></a></li>
+              <li><a href="blog-post.html" class="dir-link">17. Article Reader <span>Anaerobic fermentation</span></a></li>
+              <li><a href="loyalty.html" class="dir-link">18. Bean Club Loyalty <span>Points simulator</span></a></li>
+              <li><a href="gift-cards.html" class="dir-link">19. Gift Cards <span>Digital vouchers</span></a></li>
+              <li><a href="faq.html" class="dir-link">20. Help & FAQ <span>Common questions</span></a></li>
+              <li><a href="contact.html" class="dir-link">21. Contact Us <span>Direct inquiry form</span></a></li>
+              <li><a href="cart.html" class="dir-link" style="background-color: var(--accent-light); font-weight: 700; color: var(--accent);">22. Cart & Checkout <span>Review bag & order</span></a></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="text-align: center; margin-top: 2.5rem;">
+        <button class="btn btn-primary btn-lg" onclick="openPagesModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+          Open Quick Jump Modal
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Master Footer with Links to All Main Sections -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <h3>SOLARIS</h3>
+          <p>Artisanal specialty coffee roastery and organic bakery. Committed to zero emissions roasting, 100% direct trade sourcing, and the art of unhurried mornings.</p>
+          <p style="margin-top: 1rem; font-size: 0.82rem; color: #9A8C7F;">Certified B-Corp • 1% For The Planet</p>
+        </div>
+
+        <div class="footer-col">
+          <h5>Dine & Drink</h5>
+          <ul>
+            <li><a href="menu.html">Full Cafe Menu</a></li>
+            <li><a href="reservations.html">Book a Table</a></li>
+            <li><a href="events.html">Private Events & Catering</a></li>
+            <li><a href="locations.html">Cafe Locations</a></li>
+            <li><a href="loyalty.html">Bean Club Rewards</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Coffee & Craft</h5>
+          <ul>
+            <li><a href="roastery.html">Our Roastery</a></li>
+            <li><a href="shop.html">Online Store</a></li>
+            <li><a href="product-detail.html">Single Origin Reserve</a></li>
+            <li><a href="subscriptions.html">Coffee Subscriptions</a></li>
+            <li><a href="brew-guides.html">Brewing Guides</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>About & Culture</h5>
+          <ul>
+            <li><a href="about.html">Our Story</a></li>
+            <li><a href="team.html">Baristas & Roasters</a></li>
+            <li><a href="sustainability.html">Direct Trade & Eco</a></li>
+            <li><a href="careers.html">Join Our Team</a></li>
+            <li><a href="blog.html">The Coffee Journal</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h5>Guest Care</h5>
+          <ul>
+            <li><a href="reviews.html">Press & Reviews</a></li>
+            <li><a href="gift-cards.html">Gift Cards</a></li>
+            <li><a href="faq.html">FAQ & Help</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+            <li><a href="cart.html">Shopping Bag & Checkout</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 Solaris Café & Roastery Inc. All rights reserved. Designed with light bento grid aesthetics & zero gradients.</div>
+        <div>
+          <button onclick="openPagesModal()" style="color: #DDD4CA; font-size: 0.82rem; text-decoration: underline;">Site Directory (All 22 Pages)</button>
+          <a href="faq.html">Privacy Policy</a>
+          <a href="faq.html">Terms of Service</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 22 Pages Directory Modal Component -->
+  <div class="pages-modal-overlay" id="pagesDirectoryModal">
+    <div class="pages-modal">
+      <button class="modal-close" data-close-pages-modal title="Close directory">&times;</button>
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+        <span class="badge badge-accent">Complete Directory</span>
+        <span style="font-size: 0.85rem; color: var(--text-light);">22 Full Production Pages</span>
+      </div>
+      <h2 style="margin-bottom: 0.5rem;">Solaris Site Architecture</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">Explore every page in our comprehensive cafe, roastery, e-commerce, and reservation experience:</p>
+
+      <div class="pages-directory-grid">
+        <!-- Column 1 -->
+        <div class="dir-category">
+          <h4>1. Dine & Drink</h4>
+          <ul class="dir-list">
+            <li><a href="index.html" class="dir-link">1. Home Showcase <span>Bento grid, roasts & bakery</span></a></li>
+            <li><a href="menu.html" class="dir-link">2. Full Cafe Menu <span>Espresso, tea, brunch, bakery</span></a></li>
+            <li><a href="reservations.html" class="dir-link">3. Table Reservations <span>Seating zones & time slots</span></a></li>
+            <li><a href="events.html" class="dir-link">4. Events & Catering <span>Buyouts, cupping & coffee bars</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Column 2 -->
+        <div class="dir-category">
+          <h4>2. Coffee & Craft</h4>
+          <ul class="dir-list">
+            <li><a href="roastery.html" class="dir-link">5. Roastery & Sourcing <span>Single-origin terroir & roast curves</span></a></li>
+            <li><a href="shop.html" class="dir-link">6. Online Bean Store <span>Whole beans, gear & merch</span></a></li>
+            <li><a href="product-detail.html" class="dir-link">7. Product Showcase <span>Kenya Peaberry customizer</span></a></li>
+            <li><a href="brew-guides.html" class="dir-link">8. Brew Guides & Timer <span>Interactive ratio tool & live timer</span></a></li>
+            <li><a href="subscriptions.html" class="dir-link">9. Club Subscriptions <span>Build your recurring bean box</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3 -->
+        <div class="dir-category">
+          <h4>3. About & People</h4>
+          <ul class="dir-list">
+            <li><a href="about.html" class="dir-link">10. Our Story & Heritage <span>Founders, timeline & values</span></a></li>
+            <li><a href="locations.html" class="dir-link">11. Our 3 Locations <span>SoHo, Brooklyn Lab, Downtown</span></a></li>
+            <li><a href="team.html" class="dir-link">12. Baristas & Roasters <span>Meet our Q-graders & chefs</span></a></li>
+            <li><a href="sustainability.html" class="dir-link">13. Sustainability Impact <span>Direct trade & compostable bags</span></a></li>
+            <li><a href="careers.html" class="dir-link">14. Careers at Solaris <span>Open roles & application form</span></a></li>
+          </ul>
+        </div>
+
+        <!-- Column 4 -->
+        <div class="dir-category">
+          <h4>4. Journal & Checkout</h4>
+          <ul class="dir-list">
+            <li><a href="reviews.html" class="dir-link">15. Reviews & Press <span>Vogue, Food & Wine, testimonials</span></a></li>
+            <li><a href="blog.html" class="dir-link">16. The Coffee Journal <span>Extraction science & harvest news</span></a></li>
+            <li><a href="blog-post.html" class="dir-link">17. Article Reader <span>Anaerobic fermentation deep-dive</span></a></li>
+            <li><a href="loyalty.html" class="dir-link">18. Bean Club Loyalty <span>Points simulator & tier benefits</span></a></li>
+            <li><a href="gift-cards.html" class="dir-link">19. Gift Cards <span>Digital & physical cards builder</span></a></li>
+            <li><a href="faq.html" class="dir-link">20. FAQ & Help Center <span>Answers on brewing & shipping</span></a></li>
+            <li><a href="contact.html" class="dir-link">21. Contact Us <span>Direct inquiry & wholesale form</span></a></li>
+            <li><a href="cart.html" class="dir-link">22. Cart & Checkout <span>Live bag, promo codes & order review</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Modal Component -->
+  <div class="search-modal-overlay" id="quickSearchModal">
+    <div class="search-modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h4 style="margin: 0;">Search Solaris Café</h4>
+        <button class="modal-close" data-close-search-modal style="position: static;">&times;</button>
+      </div>
+      <div class="search-input-wrap">
+        <span class="search-icon-inside">&#128269;</span>
+        <input type="text" id="quickSearchInput" class="search-input" placeholder="Search pages, coffees, recipes, or locations...">
+      </div>
+      <ul class="search-results-list" id="searchResultsList"></ul>
+    </div>
+  </div>
+
+  <!-- Cart Slide-out Drawer Component -->
+  <div class="cart-drawer-overlay" id="cartDrawerOverlay" data-close-cart-drawer></div>
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-drawer-header">
+      <h3 style="font-size: 1.2rem; margin: 0;">Your Bag (<span class="cart-badge" style="position: static; display: inline-flex;">2</span>)</h3>
+      <button class="modal-close" data-close-cart-drawer style="position: static;">&times;</button>
+    </div>
+    <div class="cart-drawer-items" id="cartDrawerItems"></div>
+    <div class="cart-drawer-footer">
+      <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+        <span>Estimated Subtotal:</span>
+        <strong id="drawerSubtotal" style="font-size: 1.15rem; color: var(--accent);">$33.50</strong>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+        <a href="cart.html" class="btn btn-primary" style="width: 100%;">Proceed to Checkout</a>
+        <button class="btn btn-secondary btn-sm" data-close-cart-drawer>Continue Browsing</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Drawer Menu -->
+  <div id="mobileNavMenu" style="display: none; background: #fff; padding: 1.5rem; border-bottom: 1px solid var(--border);">
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="menu.html" class="nav-link">Menu</a>
+      <a href="roastery.html" class="nav-link">Roastery</a>
+      <a href="shop.html" class="nav-link">Shop</a>
+      <a href="reservations.html" class="nav-link">Reservations</a>
+      <a href="locations.html" class="nav-link">Locations</a>
+      <a href="blog.html" class="nav-link">Journal</a>
+      <button class="btn btn-primary btn-sm" onclick="openPagesModal()">All 22 Pages</button>
+    </div>
+  </div>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

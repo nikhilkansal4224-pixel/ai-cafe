@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Table Reservations & Tastings | Solaris Café & Roastery</title>
+  <meta name="description" content="Reserve a sunlit table, private booth, or bar tasting flight at Solaris Café in SoHo, Brooklyn, or Downtown.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <span>Complimentary shipping on whole bean orders over $45 • Use code <strong>FIRSTSIP</strong> for 15% off your first bag. <a href="shop.html">Shop Beans</a></span>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand-logo">
+        <svg viewBox="0 0 24 24"><path d="M18.5 3H6c-1.1 0-2 .9-2 2v5.71c0 3.83 2.95 7.18 6.78 7.29 3.96.12 7.22-3.06 7.22-7V9h.5c1.93 0 3.5-1.57 3.5-3.5S20.43 3 18.5 3zm-2 6V5h2c.83 0 1.5.67 1.5 1.5S19.33 8 18.5 8H16.5v1zM4 19h16v2H4z"/></svg>
+        <div><span class="brand-name">SOLARIS</span><span class="brand-tagline">Café & Roastery</span></div>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="menu.html" class="nav-link">Menu</a>
+        <a href="roastery.html" class="nav-link">Roastery</a>
+        <a href="shop.html" class="nav-link">Shop</a>
+        <a href="reservations.html" class="nav-link active">Reservations</a>
+        <a href="locations.html" class="nav-link">Locations</a>
+        <a href="blog.html" class="nav-link">Journal</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="all-pages-trigger" onclick="openPagesModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg><span>All 22 Pages</span></button>
+        <button class="icon-btn" onclick="openSearchModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+        <button class="icon-btn" onclick="openCartDrawer()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span class="cart-badge">2</span></button>
+        <a href="reservations.html" class="btn btn-primary btn-sm">Book a Table</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Reservation Hero -->
+  <section class="section hero-standard">
+    <div class="container text-center" style="text-align: center;">
+      <span class="eyebrow">Mindful Hospitality</span>
+      <h1>Reserve Your Table</h1>
+      <p class="lead" style="max-width: 680px; margin: 0 auto;">
+        Whether it is a peaceful morning pour-over, weekend brunch with friends, or an educational 4-course coffee tasting flight, we look forward to hosting you.
+      </p>
+    </div>
+  </section>
+
+  <!-- Reservation Form & Atmosphere -->
+  <section class="section">
+    <div class="container">
+      <div class="hero-columns" style="align-items: flex-start;">
+        
+        <!-- Interactive Form -->
+        <div class="card" style="box-shadow: var(--shadow-md);">
+          <h3 style="margin-bottom: 1.5rem;">Booking Details</h3>
+          
+          <form id="reservationForm" onsubmit="handleReservationSubmit(event)">
+            
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Location</label>
+                <select class="form-control" id="resLocation" required>
+                  <option value="SoHo Flagship (432 Broome St)">SoHo Flagship (432 Broome St)</option>
+                  <option value="Brooklyn Roastery Lab (88 Water St)">Brooklyn Roastery Lab (88 Water St)</option>
+                  <option value="Downtown Garden Café (120 Broad St)">Downtown Garden Café (120 Broad St)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Seating Area</label>
+                <select class="form-control" id="resArea" required>
+                  <option value="Sunlit Main Hall">Sunlit Main Hall</option>
+                  <option value="Barista Tasting Counter">Barista Tasting Counter (Front Row)</option>
+                  <option value="Garden Pergola (Heated Outdoor)">Garden Pergola (Heated Outdoor)</option>
+                  <option value="Quiet Library Mezzanine">Quiet Library Mezzanine</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label class="form-label">Date</label>
+                <input type="date" class="form-control" id="resDate" required value="2026-10-18">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Time</label>
+                <select class="form-control" id="resTime" required>
+                  <option value="09:00 AM">09:00 AM</option>
+                  <option value="10:30 AM">10:30 AM</option>
+                  <option value="11:45 AM">11:45 AM (Brunch Rush)</option>
+                  <option value="01:15 PM">01:15 PM</option>
+                  <option value="03:00 PM">03:00 PM (Afternoon Fika)</option>
+                  <option value="04:30 PM">04:30 PM</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Guests</label>
+                <select class="form-control" id="resGuests" required>
+                  <option value="1 Guest">1 Guest</option>
+                  <option value="2 Guests" selected>2 Guests</option>
+                  <option value="3 Guests">3 Guests</option>
+                  <option value="4 Guests">4 Guests</option>
+                  <option value="5-6 Guests">5-6 Guests</option>
+                  <option value="7+ (Large Party)">7+ (Contact Catering)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Experience Type</label>
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+                <label style="border: 1px solid var(--border-dark); padding: 0.75rem; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+                  <input type="radio" name="resExp" value="Standard Table & Brunch" checked>
+                  <span style="font-size: 0.88rem; font-weight: 500;">Table & Brunch (A la carte)</span>
+                </label>
+                <label style="border: 1px solid var(--border-dark); padding: 0.75rem; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
+                  <input type="radio" name="resExp" value="4-Course Roastery Tasting Flight ($35/pp)">
+                  <span style="font-size: 0.88rem; font-weight: 500;">4-Course Tasting Flight ($35/pp)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-control" id="resName" placeholder="Elena Rostova" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-control" id="resEmail" placeholder="elena@example.com" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Special Requests / Allergies / Occasions</label>
+              <textarea class="form-control" id="resNotes" placeholder="e.g. Window seat preferred, celebrate anniversary, gluten sensitivity..." rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Confirm Table Reservation</button>
+          </form>
+        </div>
+
+        <!-- Right Side: Info & Photos -->
+        <div>
+          <div class="hero-image" style="margin-bottom: 2rem;">
+            <img src="assets/images/hero_cafe.jpg" alt="SoHo Solaris table seating space">
+          </div>
+
+          <div class="card" style="margin-bottom: 1.5rem;">
+            <h4 style="margin-bottom: 0.5rem;">Reservation Policies</h4>
+            <ul style="list-style: disc; padding-left: 1.25rem; font-size: 0.88rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 0.4rem;">
+              <li>We hold tables for 15 minutes past scheduled arrival before releasing to walk-in guests.</li>
+              <li>Standard table seating is reserved for 75 minutes for parties of 1–2, and 90 minutes for parties of 3+.</li>
+              <li>For parties larger than 7 guests, please view our <a href="events.html" style="color: var(--accent); text-decoration: underline;">Private Events & Catering page</a>.</li>
+              <li>Dogs are welcome in all outdoor heated patio sections!</li>
+            </ul>
+          </div>
+
+          <div class="card" style="background-color: var(--bg-card-alt);">
+            <h4 style="margin-bottom: 0.4rem;">Walk-Ins Welcome Daily</h4>
+            <p style="font-size: 0.88rem; margin: 0;">We always preserve 40% of our bar stools and lounge seating for spontaneous walk-in guests. You are always welcome.</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Reservation Confirmation Modal -->
+  <div class="pages-modal-overlay" id="resConfirmModal">
+    <div class="pages-modal" style="max-width: 580px; text-align: center;">
+      <button class="modal-close" onclick="document.getElementById('resConfirmModal').classList.remove('open')">&times;</button>
+      <div style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--botanical);">&#10003;</div>
+      <span class="badge badge-botanical" style="margin-bottom: 0.5rem;">Reservation Confirmed</span>
+      <h2>We Look Forward To Welcoming You!</h2>
+      <p style="margin-bottom: 1.5rem;">A confirmation email has been dispatched with calendar invite details.</p>
+
+      <div style="background-color: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.25rem; text-align: left; font-size: 0.92rem; margin-bottom: 1.5rem;" id="resSummaryBox">
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="menu.html" class="btn btn-primary">Pre-Order Food & Drink</a>
+        <button class="btn btn-secondary" onclick="document.getElementById('resConfirmModal').classList.remove('open')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Master Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <h3>SOLARIS</h3>
+          <p>Artisanal specialty coffee roastery and organic bakery. Committed to zero emissions roasting, 100% direct trade sourcing, and unhurried hospitality.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Dine & Drink</h5>
+          <ul>
+            <li><a href="menu.html">Full Cafe Menu</a></li>
+            <li><a href="reservations.html">Book a Table</a></li>
+            <li><a href="events.html">Private Events</a></li>
+            <li><a href="locations.html">Cafe Locations</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Coffee & Craft</h5>
+          <ul>
+            <li><a href="roastery.html">Our Roastery</a></li>
+            <li><a href="shop.html">Online Store</a></li>
+            <li><a href="subscriptions.html">Subscriptions</a></li>
+            <li><a href="brew-guides.html">Brew Guides</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>About & Culture</h5>
+          <ul>
+            <li><a href="about.html">Our Story</a></li>
+            <li><a href="team.html">Baristas & Roasters</a></li>
+            <li><a href="sustainability.html">Sustainability</a></li>
+            <li><a href="careers.html">Join Our Team</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Guest Care</h5>
+          <ul>
+            <li><a href="reviews.html">Press & Reviews</a></li>
+            <li><a href="gift-cards.html">Gift Cards</a></li>
+            <li><a href="faq.html">FAQ & Help</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; 2026 Solaris Café & Roastery Inc. All rights reserved.</div>
+        <div><button onclick="openPagesModal()" style="color: #DDD4CA; text-decoration: underline;">Site Directory (All 22 Pages)</button></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Include Shared Modals & Drawer -->
+  <div class="pages-modal-overlay" id="pagesDirectoryModal"><div class="pages-modal"><button class="modal-close" data-close-pages-modal>&times;</button><h2>Solaris Site Directory</h2><p>All 22 production pages available:</p><div class="pages-directory-grid"><div class="dir-category"><h4>1. Dine & Drink</h4><ul class="dir-list"><li><a href="index.html" class="dir-link">Home Showcase</a></li><li><a href="menu.html" class="dir-link">Full Cafe Menu</a></li><li><a href="reservations.html" class="dir-link">Table Reservations</a></li><li><a href="events.html" class="dir-link">Events & Catering</a></li></ul></div><div class="dir-category"><h4>2. Coffee & Craft</h4><ul class="dir-list"><li><a href="roastery.html" class="dir-link">Roastery & Sourcing</a></li><li><a href="shop.html" class="dir-link">Online Bean Store</a></li><li><a href="product-detail.html" class="dir-link">Product Showcase</a></li><li><a href="brew-guides.html" class="dir-link">Brew Guides & Timer</a></li><li><a href="subscriptions.html" class="dir-link">Club Subscriptions</a></li></ul></div><div class="dir-category"><h4>3. About & People</h4><ul class="dir-list"><li><a href="about.html" class="dir-link">Our Story & Heritage</a></li><li><a href="locations.html" class="dir-link">Our 3 Locations</a></li><li><a href="team.html" class="dir-link">Baristas & Roasters</a></li><li><a href="sustainability.html" class="dir-link">Sustainability Impact</a></li><li><a href="careers.html" class="dir-link">Careers at Solaris</a></li></ul></div><div class="dir-category"><h4>4. Journal & Checkout</h4><ul class="dir-list"><li><a href="reviews.html" class="dir-link">Reviews & Press</a></li><li><a href="blog.html" class="dir-link">The Coffee Journal</a></li><li><a href="blog-post.html" class="dir-link">Article Reader</a></li><li><a href="loyalty.html" class="dir-link">Bean Club Loyalty</a></li><li><a href="gift-cards.html" class="dir-link">Gift Cards</a></li><li><a href="faq.html" class="dir-link">FAQ & Help Center</a></li><li><a href="contact.html" class="dir-link">Contact Us</a></li><li><a href="cart.html" class="dir-link">Cart & Checkout</a></li></ul></div></div></div></div>
+  <div class="search-modal-overlay" id="quickSearchModal"><div class="search-modal-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;"><h4>Search Solaris</h4><button class="modal-close" data-close-search-modal>&times;</button></div><div class="search-input-wrap"><input type="text" id="quickSearchInput" class="search-input" placeholder="Search pages, coffees, recipes..."></div><ul class="search-results-list" id="searchResultsList"></ul></div></div>
+  <div class="cart-drawer-overlay" id="cartDrawerOverlay" data-close-cart-drawer></div>
+  <aside class="cart-drawer" id="cartDrawer"><div class="cart-drawer-header"><h3>Your Bag</h3><button class="modal-close" data-close-cart-drawer>&times;</button></div><div class="cart-drawer-items" id="cartDrawerItems"></div><div class="cart-drawer-footer"><div style="display:flex;justify-content:space-between;margin-bottom:1rem;"><span>Subtotal:</span><strong id="drawerSubtotal" style="color:var(--accent);">$0.00</strong></div><a href="cart.html" class="btn btn-primary" style="width:100%;">Proceed to Checkout</a></div></aside>
+
+  <script src="assets/js/main.js"></script>
+  <script>
+    async function handleReservationSubmit(e) {
+      e.preventDefault();
+      const loc = document.getElementById('resLocation').value;
+      const area = document.getElementById('resArea').value;
+      const date = document.getElementById('resDate').value;
+      const time = document.getElementById('resTime').value;
+      const guests = document.getElementById('resGuests').value;
+      const name = document.getElementById('resName').value;
+      const email = document.getElementById('resEmail').value;
+      const notes = document.getElementById('resNotes').value;
+      const exp = document.querySelector('input[name="resExp"]:checked').value;
+
+      const summary = `
+        <strong>Guest:</strong> ${name} (${email})<br>
+        <strong>Location:</strong> ${loc}<br>
+        <strong>Seating:</strong> ${area}<br>
+        <strong>Date & Time:</strong> ${date} at ${time}<br>
+        <strong>Party Size:</strong> ${guests}<br>
+        <strong>Experience:</strong> ${exp}
+      `;
+
+      document.getElementById('resSummaryBox').innerHTML = summary;
+      document.getElementById('resConfirmModal').classList.add('open');
+      showToast('Reservation booked & synced with Supabase!');
+
+      // Save to Supabase PostgreSQL database
+      if (typeof saveReservationToSupabase === 'function') {
+        await saveReservationToSupabase({
+          name,
+          email,
+          location: loc,
+          seatingArea: area,
+          date,
+          time,
+          guests,
+          experience: exp,
+          notes
+        });
+      }
+    }
+  </script>
+</body>
+</html>

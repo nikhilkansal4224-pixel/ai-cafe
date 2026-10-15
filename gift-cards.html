@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gift Cards & Digital Vouchers | Solaris Café</title>
+  <meta name="description" content="Send digital and physical letterpress gift cards for Solaris Café & Roastery. The perfect gift for morning coffee lovers.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <div class="top-bar">
+    <span>Complimentary shipping on whole bean orders over $45 • Use code <strong>FIRSTSIP</strong> for 15% off your first bag. <a href="shop.html">Shop Beans</a></span>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand-logo">
+        <svg viewBox="0 0 24 24"><path d="M18.5 3H6c-1.1 0-2 .9-2 2v5.71c0 3.83 2.95 7.18 6.78 7.29 3.96.12 7.22-3.06 7.22-7V9h.5c1.93 0 3.5-1.57 3.5-3.5S20.43 3 18.5 3zm-2 6V5h2c.83 0 1.5.67 1.5 1.5S19.33 8 18.5 8H16.5v1zM4 19h16v2H4z"/></svg>
+        <div><span class="brand-name">SOLARIS</span><span class="brand-tagline">Café & Roastery</span></div>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="menu.html" class="nav-link">Menu</a>
+        <a href="roastery.html" class="nav-link">Roastery</a>
+        <a href="shop.html" class="nav-link">Shop</a>
+        <a href="reservations.html" class="nav-link">Reservations</a>
+        <a href="locations.html" class="nav-link">Locations</a>
+        <a href="blog.html" class="nav-link">Journal</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="all-pages-trigger" onclick="openPagesModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg><span>All 22 Pages</span></button>
+        <button class="icon-btn" onclick="openSearchModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></button>
+        <button class="icon-btn" onclick="openCartDrawer()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg><span class="cart-badge">2</span></button>
+        <a href="reservations.html" class="btn btn-primary btn-sm">Book a Table</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Header -->
+  <section class="section hero-standard">
+    <div class="container text-center" style="text-align: center;">
+      <span class="eyebrow">The Gift of Coffee</span>
+      <h1>Solaris Gift Cards</h1>
+      <p class="lead" style="max-width: 680px; margin: 0 auto;">
+        Delight someone special with unhurried mornings, single-origin pour-overs, and warm sourdough pastries. Valid in all three cafes and online.
+      </p>
+    </div>
+  </section>
+
+  <!-- Interactive Bento Gift Card Builder -->
+  <section class="section">
+    <div class="container">
+      
+      <div class="bento-grid">
+        
+        <!-- Live Card Preview Bento (Span 5) -->
+        <div class="bento-card col-span-5 bg-sand" style="justify-content: center; align-items: center; text-align: center;">
+          <span class="bento-tag badge-accent" style="margin-bottom: 1.5rem;">Live Voucher Preview</span>
+          
+          <!-- Virtual Card -->
+          <div id="virtualCard" style="width: 100%; max-width: 360px; aspect-ratio: 1.6/1; background-color: #241A14; color: #FFFFFF; border-radius: 12px; padding: 1.5rem; text-align: left; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #3b2b20; box-shadow: var(--shadow-lg); transition: all 0.3s ease;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-family: var(--font-serif); font-size: 1.3rem; font-weight: 700; letter-spacing: 0.05em; color: #FAF8F5;">SOLARIS</span>
+              <span id="previewCardType" style="font-size: 0.75rem; text-transform: uppercase; color: #E8CDBB; letter-spacing: 0.1em;">Digital Gift Pass</span>
+            </div>
+            
+            <div>
+              <div id="previewCardMsg" style="font-size: 0.88rem; font-style: italic; color: #DDD4CA; min-height: 40px; margin-bottom: 0.5rem;">
+                "Enjoy your morning coffees on me!"
+              </div>
+              <div style="font-size: 0.8rem; color: #A6978A;">For: <strong id="previewRecipient" style="color: #FFFFFF;">Elena Rostova</strong></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #3b2b20; padding-top: 0.75rem;">
+              <span style="font-size: 0.72rem; color: #8C7D73;">VALID IN-STORE & ONLINE</span>
+              <span id="previewCardAmount" style="font-family: var(--font-serif); font-size: 1.6rem; font-weight: 700; color: #F8ECE2;">$50.00</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 1.5rem; font-size: 0.82rem; color: var(--text-light);">
+            Never expires • Zero processing fees • Instant delivery option
+          </div>
+        </div>
+
+        <!-- Customizer Form Bento (Span 7) -->
+        <div class="bento-card col-span-7 bg-white">
+          <div>
+            <span class="bento-tag badge-gold">Voucher Configuration</span>
+            <h3 style="margin-bottom: 1.25rem;">Customize Your Gift</h3>
+
+            <!-- Amount Selector -->
+            <div class="form-group">
+              <label class="form-label">Select Denomination:</label>
+              <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                <button class="btn btn-sm btn-secondary amt-btn" data-amt="25" onclick="setGiftAmount(this, 25)">$25</button>
+                <button class="btn btn-sm btn-primary amt-btn active" data-amt="50" onclick="setGiftAmount(this, 50)">$50</button>
+                <button class="btn btn-sm btn-secondary amt-btn" data-amt="100" onclick="setGiftAmount(this, 100)">$100</button>
+                <button class="btn btn-sm btn-secondary amt-btn" data-amt="150" onclick="setGiftAmount(this, 150)">$150</button>
+                <button class="btn btn-sm btn-secondary amt-btn" data-amt="200" onclick="setGiftAmount(this, 200)">$200</button>
+              </div>
+            </div>
+
+            <!-- Card Design Theme -->
+            <div class="form-group">
+              <label class="form-label">Card Aesthetics:</label>
+              <div style="display: flex; gap: 0.75rem;">
+                <label style="border: 1px solid var(--accent); padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; background-color: var(--accent-light);">
+                  <input type="radio" name="cardTheme" value="espresso" checked onchange="setTheme('#241A14', '#FAF8F5')"> Espresso Dark
+                </label>
+                <label style="border: 1px solid var(--border-dark); padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+                  <input type="radio" name="cardTheme" value="terracotta" onchange="setTheme('#B25A24', '#FFFFFF')"> Terracotta Roast
+                </label>
+                <label style="border: 1px solid var(--border-dark); padding: 0.5rem 0.85rem; border-radius: var(--radius-sm); font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
+                  <input type="radio" name="cardTheme" value="sage" onchange="setTheme('#3E6347', '#FFFFFF')"> Botanical Sage
+                </label>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="form-label">Recipient Name</label>
+                <input type="text" id="giftRecipient" class="form-control" value="Elena Rostova" oninput="document.getElementById('previewRecipient').textContent = this.value || 'Friend'">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Recipient Email</label>
+                <input type="email" id="giftEmail" class="form-control" placeholder="elena@example.com">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Personal Message</label>
+              <input type="text" id="giftMsg" class="form-control" value="Enjoy your morning coffees on me!" oninput="document.getElementById('previewCardMsg').textContent = `&ldquo;${this.value || 'Warm wishes!'}&rdquo;`">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Delivery Format:</label>
+              <div style="display: flex; gap: 1rem;">
+                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
+                  <input type="radio" name="giftFormat" value="Digital Email Pass" checked> Instant Digital Email
+                </label>
+                <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
+                  <input type="radio" name="giftFormat" value="Physical Letterpress Card"> Physical Letterpress Card (Shipped in wax-sealed envelope +$4)
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="bento-footer">
+            <span style="font-size: 1.25rem; font-weight: 700; color: var(--accent);" id="btnPriceDisplay">$50.00</span>
+            <button class="btn btn-primary btn-lg" onclick="addGiftCardToBag()">Add Gift Card to Bag &rarr;</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Master Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <h3>SOLARIS</h3>
+          <p>Artisanal specialty coffee roastery and organic bakery. Committed to zero emissions roasting, 100% direct trade sourcing, and unhurried hospitality.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Dine & Drink</h5>
+          <ul>
+            <li><a href="menu.html">Full Cafe Menu</a></li>
+            <li><a href="reservations.html">Book a Table</a></li>
+            <li><a href="events.html">Private Events</a></li>
+            <li><a href="locations.html">Cafe Locations</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Coffee & Craft</h5>
+          <ul>
+            <li><a href="roastery.html">Our Roastery</a></li>
+            <li><a href="shop.html">Online Store</a></li>
+            <li><a href="subscriptions.html">Subscriptions</a></li>
+            <li><a href="brew-guides.html">Brew Guides</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>About & Culture</h5>
+          <ul>
+            <li><a href="about.html">Our Story</a></li>
+            <li><a href="team.html">Baristas & Roasters</a></li>
+            <li><a href="sustainability.html">Sustainability</a></li>
+            <li><a href="careers.html">Join Our Team</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Guest Care</h5>
+          <ul>
+            <li><a href="reviews.html">Press & Reviews</a></li>
+            <li><a href="gift-cards.html">Gift Cards</a></li>
+            <li><a href="faq.html">FAQ & Help</a></li>
+            <li><a href="contact.html">Contact Us</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; 2026 Solaris Café & Roastery Inc. All rights reserved.</div>
+        <div><button onclick="openPagesModal()" style="color: #DDD4CA; text-decoration: underline;">Site Directory (All 22 Pages)</button></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Include Shared Modals & Drawer -->
+  <div class="pages-modal-overlay" id="pagesDirectoryModal"><div class="pages-modal"><button class="modal-close" data-close-pages-modal>&times;</button><h2>Solaris Site Directory</h2><p>All 22 production pages available:</p><div class="pages-directory-grid"><div class="dir-category"><h4>1. Dine & Drink</h4><ul class="dir-list"><li><a href="index.html" class="dir-link">Home Showcase</a></li><li><a href="menu.html" class="dir-link">Full Cafe Menu</a></li><li><a href="reservations.html" class="dir-link">Table Reservations</a></li><li><a href="events.html" class="dir-link">Events & Catering</a></li></ul></div><div class="dir-category"><h4>2. Coffee & Craft</h4><ul class="dir-list"><li><a href="roastery.html" class="dir-link">Roastery & Sourcing</a></li><li><a href="shop.html" class="dir-link">Online Bean Store</a></li><li><a href="product-detail.html" class="dir-link">Product Showcase</a></li><li><a href="brew-guides.html" class="dir-link">Brew Guides & Timer</a></li><li><a href="subscriptions.html" class="dir-link">Club Subscriptions</a></li></ul></div><div class="dir-category"><h4>3. About & People</h4><ul class="dir-list"><li><a href="about.html" class="dir-link">Our Story & Heritage</a></li><li><a href="locations.html" class="dir-link">Our 3 Locations</a></li><li><a href="team.html" class="dir-link">Baristas & Roasters</a></li><li><a href="sustainability.html" class="dir-link">Sustainability Impact</a></li><li><a href="careers.html" class="dir-link">Careers at Solaris</a></li></ul></div><div class="dir-category"><h4>4. Journal & Checkout</h4><ul class="dir-list"><li><a href="reviews.html" class="dir-link">Reviews & Press</a></li><li><a href="blog.html" class="dir-link">The Coffee Journal</a></li><li><a href="blog-post.html" class="dir-link">Article Reader</a></li><li><a href="loyalty.html" class="dir-link">Bean Club Loyalty</a></li><li><a href="gift-cards.html" class="dir-link">Gift Cards</a></li><li><a href="faq.html" class="dir-link">FAQ & Help Center</a></li><li><a href="contact.html" class="dir-link">Contact Us</a></li><li><a href="cart.html" class="dir-link">Cart & Checkout</a></li></ul></div></div></div></div>
+  <div class="search-modal-overlay" id="quickSearchModal"><div class="search-modal-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;"><h4>Search Solaris</h4><button class="modal-close" data-close-search-modal>&times;</button></div><div class="search-input-wrap"><input type="text" id="quickSearchInput" class="search-input" placeholder="Search pages, coffees, recipes..."></div><ul class="search-results-list" id="searchResultsList"></ul></div></div>
+  <div class="cart-drawer-overlay" id="cartDrawerOverlay" data-close-cart-drawer></div>
+  <aside class="cart-drawer" id="cartDrawer"><div class="cart-drawer-header"><h3>Your Bag</h3><button class="modal-close" data-close-cart-drawer>&times;</button></div><div class="cart-drawer-items" id="cartDrawerItems"></div><div class="cart-drawer-footer"><div style="display:flex;justify-content:space-between;margin-bottom:1rem;"><span>Subtotal:</span><strong id="drawerSubtotal" style="color:var(--accent);">$0.00</strong></div><a href="cart.html" class="btn btn-primary" style="width:100%;">Proceed to Checkout</a></div></aside>
+
+  <script src="assets/js/main.js"></script>
+  <script>
+    let giftCardAmount = 50;
+
+    function setGiftAmount(btn, val) {
+      document.querySelectorAll('.amt-btn').forEach(b => {
+        b.classList.remove('btn-primary');
+        b.classList.add('btn-secondary');
+      });
+      btn.classList.add('btn-primary');
+      btn.classList.remove('btn-secondary');
+      giftCardAmount = val;
+      document.getElementById('previewCardAmount').textContent = '$' + val.toFixed(2);
+      document.getElementById('btnPriceDisplay').textContent = '$' + val.toFixed(2);
+    }
+
+    function setTheme(bg, fg) {
+      const card = document.getElementById('virtualCard');
+      card.style.backgroundColor = bg;
+      card.style.color = fg;
+    }
+
+    function addGiftCardToBag() {
+      const recipient = document.getElementById('giftRecipient').value || 'Friend';
+      const format = document.querySelector('input[name="giftFormat"]:checked').value;
+      const extraFee = format.includes('Physical') ? 4 : 0;
+      const totalPrice = giftCardAmount + extraFee;
+
+      CartState.addItem({
+        id: 'giftcard-' + Date.now(),
+        title: `Solaris Gift Voucher ($${giftCardAmount})`,
+        size: format,
+        grind: `For: ${recipient}`,
+        price: totalPrice,
+        qty: 1,
+        img: 'assets/images/latte_art.jpg'
+      });
+    }
+  </script>
+</body>
+</html>
