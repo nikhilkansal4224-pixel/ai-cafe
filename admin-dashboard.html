@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solaris Café & Roastery | Executive Admin Operations Console</title>
+  <meta name="description" content="Central administration dashboard for Solaris Café & Roastery: revenue analytics, e-commerce orders, table bookings, job applicants, and wholesale inquiries.">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    /* Admin Specific Styles (Flat Light Palette • Zero Gradients) */
+    .admin-nav-tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--border);
+      overflow-x: auto;
+      margin-bottom: 2rem;
+      padding-bottom: 2px;
+    }
+    .admin-tab-btn {
+      background: none;
+      border: none;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .admin-tab-btn:hover {
+      color: var(--text-main);
+    }
+    .admin-tab-btn.active {
+      color: var(--accent);
+    }
+    .admin-tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: var(--accent);
+    }
+    .admin-panel {
+      display: none;
+    }
+    .admin-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .data-table-wrap {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+    .data-table th {
+      background-color: var(--bg-card-alt);
+      padding: 0.85rem 1rem;
+      color: var(--text-light);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-main);
+      vertical-align: middle;
+    }
+    .data-table tr:hover {
+      background-color: var(--bg-primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-bar" style="background-color: #241A14; color: #FAF8F5;">
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1rem;">
+      <span style="font-size: 0.82rem;">⚙️ <strong>SOLARIS EXECUTIVE CONSOLE</strong> • Real-time Operations • Exclusive Payment: <strong>Pay at Counter</strong></span>
+      <div style="display: flex; gap: 1rem; align-items: center;">
+        <span class="badge badge-botanical" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;">Supabase Connected</span>
+        <a href="barista-dashboard.html" style="color: #E8CDBB; text-decoration: underline; font-size: 0.82rem;">Switch to Barista Station &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Header -->
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a href="index.html" class="brand-logo">
+        <svg viewBox="0 0 24 24"><path d="M18.5 3H6c-1.1 0-2 .9-2 2v5.71c0 3.83 2.95 7.18 6.78 7.29 3.96.12 7.22-3.06 7.22-7V9h.5c1.93 0 3.5-1.57 3.5-3.5S20.43 3 18.5 3zm-2 6V5h2c.83 0 1.5.67 1.5 1.5S19.33 8 18.5 8H16.5v1zM4 19h16v2H4z"/></svg>
+        <div>
+          <span class="brand-name">SOLARIS</span>
+          <span class="brand-tagline">Executive Management Console</span>
+        </div>
+      </a>
+
+      <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <button class="btn btn-sm btn-outline" onclick="exportDataCSV()">📥 Export Audit CSV</button>
+        <button class="btn btn-sm btn-primary" onclick="refreshAdminData()">⟳ Sync Database</button>
+      </div>
+
+      <div class="nav-actions">
+        <button class="all-pages-trigger" onclick="openPagesModal()" title="Explore all pages">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+          <span>All Pages</span>
+        </button>
+        <button class="icon-btn" onclick="openCartDrawer()" title="View bag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+          <span class="cart-badge">2</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       EXECUTIVE KPI BENTO METRICS
+       ========================================================================= -->
+  <section class="section" style="padding-top: 2rem; padding-bottom: 1.5rem;">
+    <div class="container">
+      
+      <div class="bento-grid">
+        
+        <!-- Metric 1: Total Gross Revenue -->
+        <div class="bento-card col-span-3 bg-sand" style="padding: 1.5rem;">
+          <span class="bento-tag badge-accent">Total Orders Value</span>
+          <div class="bento-stat" id="kpiRevenue" style="color: var(--accent); font-size: 2.2rem; font-family: var(--font-serif); font-weight: 700; margin-top: 0.35rem;">
+            $14,892.50
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">
+            Payment: <strong>Pay at Counter</strong> • <strong>$38.20</strong> avg ticket
+          </div>
+        </div>
+
+        <!-- Metric 2: Total Orders -->
+        <div class="bento-card col-span-3 bg-white" style="padding: 1.5rem;">
+          <span class="bento-tag badge-gold">Orders Recorded</span>
+          <div class="bento-stat" id="kpiOrders" style="color: var(--gold); font-size: 2.2rem; font-family: var(--font-serif); font-weight: 700; margin-top: 0.35rem;">
+            142
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">
+            All settled at barista counters
+          </div>
+        </div>
+
+        <!-- Metric 3: Table Bookings -->
+        <div class="bento-card col-span-2 bg-white" style="padding: 1.5rem;">
+          <span class="bento-tag badge-botanical">Reservations</span>
+          <div class="bento-stat" id="kpiReservations" style="color: var(--botanical); font-size: 2.2rem; font-family: var(--font-serif); font-weight: 700; margin-top: 0.35rem;">
+            48
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">
+            Across 3 locations
+          </div>
+        </div>
+
+        <!-- Metric 4: Bean Club Subscribers -->
+        <div class="bento-card col-span-2 bg-sand" style="padding: 1.5rem;">
+          <span class="bento-tag badge-accent">Club Members</span>
+          <div class="bento-stat" id="kpiSubscribers" style="color: var(--accent); font-size: 2.2rem; font-family: var(--font-serif); font-weight: 700; margin-top: 0.35rem;">
+            318
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">
+            Active members
+          </div>
+        </div>
+
+        <!-- Metric 5: Open Career Applications -->
+        <div class="bento-card col-span-2 bg-white" style="padding: 1.5rem;">
+          <span class="bento-tag badge-neutral">Applicants</span>
+          <div class="bento-stat" id="kpiApplicants" style="color: var(--text-main); font-size: 2.2rem; font-family: var(--font-serif); font-weight: 700; margin-top: 0.35rem;">
+            14
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;">
+            Barista & Roaster candidates
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       ADMIN OPERATIONS TABS & MANAGEMENT PANELS
+       ========================================================================= -->
+  <section class="section" style="padding-top: 0; padding-bottom: 4rem;">
+    <div class="container">
+      
+      <!-- Tab Navigation Buttons -->
+      <div class="admin-nav-tabs">
+        <button class="admin-tab-btn active" onclick="switchAdminTab('orders', this)">
+          <span>📦</span> Orders & Cart Checkouts
+        </button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('reservations', this)">
+          <span>🗓️</span> Table Reservations
+        </button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('inquiries', this)">
+          <span>📩</span> Contact Inquiries & Events
+        </button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('careers', this)">
+          <span>💼</span> Job Applications
+        </button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('reviews', this)">
+          <span>⭐️</span> Reviews Moderation
+        </button>
+        <button class="admin-tab-btn" onclick="switchAdminTab('newsletter', this)">
+          <span>✉️</span> Newsletter Subscribers
+        </button>
+      </div>
+
+      <!-- PANEL 1: ORDERS -->
+      <div class="admin-panel active" id="tab-orders">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h3 style="margin-bottom: 0.25rem;">Orders & Counter Settlements</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Captured from cart.html. Payment Method: <strong>Pay at Counter</strong>.</p>
+          </div>
+          <div style="display: flex; gap: 0.5rem;">
+            <input type="text" id="orderSearchInput" class="form-control" placeholder="Search order # or guest..." style="width: 220px; font-size: 0.85rem;" oninput="filterOrders(this.value)">
+            <select id="orderStatusFilter" class="form-control" style="width: 140px; font-size: 0.85rem;" onchange="filterOrdersByStatus(this.value)">
+              <option value="all">All Statuses</option>
+              <option value="received">Received</option>
+              <option value="brewing">Brewing</option>
+              <option value="ready">Ready</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order Number</th>
+                <th>Customer / Pickup Location</th>
+                <th>Items Ordered</th>
+                <th>Payment Method</th>
+                <th>Total Due</th>
+                <th>Status</th>
+                <th style="text-align: right;">Update Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersTbody">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PANEL 2: RESERVATIONS -->
+      <div class="admin-panel" id="tab-reservations">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h3 style="margin-bottom: 0.25rem;">Table Bookings & Tasting Flights</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Captured from reservations.html and Supabase reservations table.</p>
+          </div>
+          <select id="resLocFilter" class="form-control" style="width: 200px; font-size: 0.85rem;" onchange="filterReservations(this.value)">
+            <option value="all">All Locations</option>
+            <option value="SoHo">SoHo Flagship</option>
+            <option value="Brooklyn">Brooklyn Lab</option>
+            <option value="Downtown">Downtown Garden</option>
+          </select>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date & Time</th>
+                <th>Guest Name & Email</th>
+                <th>Location</th>
+                <th>Seating Zone</th>
+                <th>Party Size</th>
+                <th>Experience</th>
+                <th>Status</th>
+                <th style="text-align: right;">Status Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminReservationsTbody">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PANEL 3: CONTACT INQUIRIES & EVENTS -->
+      <div class="admin-panel" id="tab-inquiries">
+        <div style="margin-bottom: 1rem;">
+          <h3 style="margin-bottom: 0.25rem;">Guest Messages & Private Event Buyouts</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Captured from contact.html and events.html forms.</p>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Sender / Contact</th>
+                <th>Subject / Event Focus</th>
+                <th>Target Date</th>
+                <th>Notes / Inquiries</th>
+                <th>Date Submitted</th>
+                <th style="text-align: right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="adminInquiriesTbody">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PANEL 4: CAREER APPLICANTS -->
+      <div class="admin-panel" id="tab-careers">
+        <div style="margin-bottom: 1rem;">
+          <h3 style="margin-bottom: 0.25rem;">Job Applications & Talent Pool</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Candidates submitted via careers.html modal.</p>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Position Applied</th>
+                <th>Candidate Name</th>
+                <th>Contact Info</th>
+                <th>Experience</th>
+                <th>Portfolio / Profile</th>
+                <th>Why Solaris</th>
+                <th style="text-align: right;">Review Status</th>
+              </tr>
+            </thead>
+            <tbody id="adminCareersTbody">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PANEL 5: REVIEWS MODERATION -->
+      <div class="admin-panel" id="tab-reviews">
+        <div style="margin-bottom: 1rem;">
+          <h3 style="margin-bottom: 0.25rem;">Customer Reviews & Testimonials</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Verified reviews submitted via reviews.html.</p>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rating</th>
+                <th>Customer Name</th>
+                <th>Location / Experience</th>
+                <th>Review Comment</th>
+                <th>Verified</th>
+                <th style="text-align: right;">Featured on Site</th>
+              </tr>
+            </thead>
+            <tbody id="adminReviewsTbody">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PANEL 6: NEWSLETTER SUBSCRIBERS -->
+      <div class="admin-panel" id="tab-newsletter">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <h3 style="margin-bottom: 0.25rem;">Weekly Dispatch Newsletter Subscribers</h3>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Collected from index.html & blog.html signup forms.</p>
+          </div>
+          <button class="btn btn-sm btn-primary" onclick="exportDataCSV()">Export Subscribers (.CSV)</button>
+        </div>
+
+        <div class="data-table-wrap" style="max-width: 800px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Subscriber Email Address</th>
+                <th>Status</th>
+                <th style="text-align: right;">Frequency</th>
+              </tr>
+            </thead>
+            <tbody id="adminNewsletterTbody">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Master Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <h3>SOLARIS</h3>
+          <p>Artisanal specialty coffee roastery and organic bakery. Committed to zero emissions roasting, 100% direct trade sourcing, and unhurried hospitality.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Staff & Operations</h5>
+          <ul>
+            <li><a href="admin-dashboard.html"><strong>Admin Console</strong></a></li>
+            <li><a href="barista-dashboard.html"><strong>Barista Station</strong></a></li>
+            <li><a href="roastery.html">Roastery Specs</a></li>
+            <li><a href="careers.html">Join Our Team</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Dine & Drink</h5>
+          <ul>
+            <li><a href="menu.html">Full Cafe Menu</a></li>
+            <li><a href="reservations.html">Book a Table</a></li>
+            <li><a href="events.html">Private Events</a></li>
+            <li><a href="locations.html">Cafe Locations</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Coffee & Store</h5>
+          <ul>
+            <li><a href="shop.html">Online Store</a></li>
+            <li><a href="subscriptions.html">Subscriptions</a></li>
+            <li><a href="cart.html">Shopping Bag</a></li>
+            <li><a href="about.html">Our Story</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <div>&copy; 2026 Solaris Café & Roastery Inc. All rights reserved.</div>
+        <div><button onclick="openPagesModal()" style="color: #DDD4CA; text-decoration: underline;">Site Directory (All Pages)</button></div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared Modals & Cart Drawer -->
+  <div class="pages-modal-overlay" id="pagesDirectoryModal"><div class="pages-modal"><button class="modal-close" data-close-pages-modal>&times;</button><h2>Solaris Site Directory</h2><p>All production pages available:</p><div class="pages-directory-grid"><div class="dir-category"><h4>1. Dine & Drink</h4><ul class="dir-list"><li><a href="index.html" class="dir-link">Home Showcase</a></li><li><a href="menu.html" class="dir-link">Full Cafe Menu</a></li><li><a href="reservations.html" class="dir-link">Table Reservations</a></li><li><a href="events.html" class="dir-link">Events & Catering</a></li></ul></div><div class="dir-category"><h4>2. Coffee & Craft</h4><ul class="dir-list"><li><a href="roastery.html" class="dir-link">Roastery & Sourcing</a></li><li><a href="shop.html" class="dir-link">Online Bean Store</a></li><li><a href="product-detail.html" class="dir-link">Product Showcase</a></li><li><a href="brew-guides.html" class="dir-link">Brew Guides & Timer</a></li><li><a href="subscriptions.html" class="dir-link">Club Subscriptions</a></li></ul></div><div class="dir-category"><h4>3. Operations</h4><ul class="dir-list"><li><a href="admin-dashboard.html" class="dir-link"><strong>Admin Dashboard</strong></a></li><li><a href="barista-dashboard.html" class="dir-link"><strong>Barista Station</strong></a></li><li><a href="careers.html" class="dir-link">Careers at Solaris</a></li><li><a href="team.html" class="dir-link">Baristas & Roasters</a></li></ul></div><div class="dir-category"><h4>4. Journal & Checkout</h4><ul class="dir-list"><li><a href="reviews.html" class="dir-link">Reviews & Press</a></li><li><a href="blog.html" class="dir-link">The Coffee Journal</a></li><li><a href="loyalty.html" class="dir-link">Bean Club Loyalty</a></li><li><a href="gift-cards.html" class="dir-link">Gift Cards</a></li><li><a href="cart.html" class="dir-link">Cart & Checkout</a></li></ul></div></div></div></div>
+  <div class="search-modal-overlay" id="quickSearchModal"><div class="search-modal-box"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;"><h4>Search Solaris</h4><button class="modal-close" data-close-search-modal>&times;</button></div><div class="search-input-wrap"><input type="text" id="quickSearchInput" class="search-input" placeholder="Search pages, coffees, recipes..."></div><ul class="search-results-list" id="searchResultsList"></ul></div></div>
+  <div class="cart-drawer-overlay" id="cartDrawerOverlay" data-close-cart-drawer></div>
+  <aside class="cart-drawer" id="cartDrawer"><div class="cart-drawer-header"><h3>Your Bag</h3><button class="modal-close" data-close-cart-drawer>&times;</button></div><div class="cart-drawer-items" id="cartDrawerItems"></div><div class="cart-drawer-footer"><div style="display:flex;justify-content:space-between;margin-bottom:1rem;"><span>Subtotal:</span><strong id="drawerSubtotal" style="color:var(--accent);">$0.00</strong></div><a href="cart.html" class="btn btn-primary" style="width:100%;">Proceed to Checkout</a></div></aside>
+
+  <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script>
+    // Tab Switching
+    function switchAdminTab(tabKey, btn) {
+      document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const target = document.getElementById('tab-' + tabKey);
+      if (target) target.classList.add('active');
+    }
+
+    // Default Seed Data Sets for High-Fidelity Rendering
+    let adminOrders = [
+      { orderNumber: 'SOLARIS-4912', customer: 'Maya Lin', email: 'maya.lin@design.co', items: 'Cortado Double, Cardamom Knot', subtotal: 11.00, discount: 0, total: 11.98, paymentMethod: 'Pay at Counter', status: 'received' },
+      { orderNumber: 'SOLARIS-4911', customer: 'Oliver Vance', email: 'oliver.v@icloud.com', items: 'Ethiopia Heirloom V60 Hand Brew', subtotal: 8.00, discount: 0, total: 8.71, paymentMethod: 'Pay at Counter', status: 'brewing' },
+      { orderNumber: 'SOLARIS-4910', customer: 'Sarah Jenkins', email: 's.jenkins@nyu.edu', items: 'Oat Velvet Flat White (x2), Butter Croissant', subtotal: 18.00, discount: 2.70, total: 16.65, paymentMethod: 'Pay at Counter', status: 'ready' },
+      { orderNumber: 'SOLARIS-4899', customer: 'David Kim', email: 'dkim@firm.com', items: 'Mount Kenya Peaberry Reserve (250g Whole Bean)', subtotal: 28.00, discount: 4.20, total: 25.89, paymentMethod: 'Pay at Counter', status: 'completed' },
+      { orderNumber: 'SOLARIS-4890', customer: 'Claire Laurent', email: 'claire@atelier.fr', items: 'Fellow Stagg EKG Kettle (Cream), Pink Bourbon (250g)', subtotal: 191.00, discount: 28.65, total: 176.82, paymentMethod: 'Pay at Counter', status: 'completed' }
+    ];
+
+    let adminReservations = [
+      { id: 'res-1', date: '2026-11-05', time: '11:45 AM', name: 'Elena Rostova', email: 'elena@example.com', location: 'SoHo Flagship', area: 'Barista Tasting Counter', guests: '2 Guests', exp: 'Origins Tasting Flight', status: 'confirmed' },
+      { id: 'res-2', date: '2026-11-05', time: '01:15 PM', name: 'Alexander Sterling', email: 'alex@sterling.com', location: 'Brooklyn Lab', area: 'Garden Pergola', guests: '4 Guests', exp: 'Brunch & Reserve Pairing', status: 'confirmed' },
+      { id: 'res-3', date: '2026-11-05', time: '03:00 PM', name: 'Chloe Monet', email: 'chloe@monet.art', location: 'Downtown Garden', area: 'Sunlit Main Hall', guests: '2 Guests', exp: 'Classic Dining', status: 'confirmed' },
+      { id: 'res-4', date: '2026-11-06', time: '10:30 AM', name: 'Julian Hayes', email: 'j.hayes@media.org', location: 'SoHo Flagship', area: 'Quiet Library Mezzanine', guests: '3 Guests', exp: 'Morning Cupping', status: 'confirmed' }
+    ];
+
+    let adminInquiries = [
+      { type: 'Event Buyout', name: 'Sarah Wu', contact: 'TechCorp NYC (events@techcorp.com)', subject: 'Full Cafe Evening Buyout', date: '2026-12-12', notes: 'Holiday cocktail & specialty espresso bar for 60 guests', created: 'Nov 3, 2026' },
+      { type: 'Wholesale', name: 'Marco Belli', contact: 'Trattoria Stella (marco@stella.it)', subject: 'Weekly Espresso Supply', date: 'Immediate', notes: 'Looking for 30kg/week house blend and barista calibration', created: 'Nov 4, 2026' },
+      { type: 'Customer Care', name: 'Rachel Adams', contact: 'rachel@gmail.com', subject: 'Bean Club Cadence Change', date: 'N/A', notes: 'Requesting bi-weekly roast delivery switched to monthly', created: 'Nov 5, 2026' }
+    ];
+
+    let adminCareers = [
+      { position: 'Lead Specialty Barista', name: 'Lucas Meyer', contact: 'lucas.m@coffee.pro • (555) 234-5678', exp: '4 Years at Blue Bottle & Stumptown', portfolio: 'instagram.com/lucas_latte', why: 'Solaris focus on light terroir and anaerobic lots matches my cupping passion.' },
+      { position: 'Artisan Viennoiserie Baker', name: 'Amelie Mercier', contact: 'amelie@boulangerie.com • (555) 345-6789', exp: '6 Years laminated dough & wild sourdough', portfolio: 'amelie-pastry.com', why: 'Committed to organic flours and unhurried natural fermentation.' },
+      { position: 'Assistant Coffee Roaster', name: 'Kiran Rao', contact: 'kiran.rao@gmail.com • (555) 456-7890', exp: '2 Years on Diedrich IR-12', portfolio: 'linkedin.com/in/kiranrao-coffee', why: 'Eager to train under Marcus Vance on the zero-emissions Loring S35.' }
+    ];
+
+    let adminReviews = [
+      { rating: 5, name: 'Elena Rostova', loc: 'SoHo Flagship', comment: 'The Mount Kenya Peaberry pour-over is unforgettable. Bergamot, blackcurrant, and a silky tea finish.', verified: true, featured: true },
+      { rating: 5, name: 'Marcus Sterling', loc: 'Bean Club Subscription', comment: 'Immaculate freshness — beans arrived 48 hours post-roasting with deep sweetness.', verified: true, featured: true },
+      { rating: 5, name: 'Sofia Chen', loc: 'Downtown Garden Pavilion', comment: 'A sanctuary in the middle of lower Manhattan. Cortado pulled to perfection.', verified: true, featured: true },
+      { rating: 5, name: 'David K.', loc: 'Brooklyn Roastery Lab', comment: 'Attended the Saturday public cupping. Team breaks down extraction with zero pretentiousness.', verified: true, featured: false }
+    ];
+
+    let adminSubscribers = [
+      'elena.rostova@design.co',
+      'marcus.s@luxuryventures.com',
+      'sofia.chen@studio.io',
+      'david.k@roasteryenthusiast.com',
+      'chloe.monet@artparis.org',
+      'julian.hayes@media.org',
+      'sarah.wu@techcorp.com',
+      'alexander@sterling.com'
+    ];
+
+    // Render All Panels
+    function renderAdminOrders(list) {
+      const tbody = document.getElementById('adminOrdersTbody');
+      tbody.innerHTML = list.map(o => `
+        <tr>
+          <td><strong style="color: var(--accent);">#${o.orderNumber}</strong></td>
+          <td>
+            <strong>${o.customer}</strong>
+            <div style="font-size: 0.75rem; color: var(--text-light);">${o.email}</div>
+          </td>
+          <td style="font-size: 0.82rem; color: var(--text-muted); max-width: 240px;">${o.items}</td>
+          <td><span class="badge badge-accent" style="font-size: 0.72rem;">${o.paymentMethod || 'Pay at Counter'}</span></td>
+          <td><strong>$${o.total.toFixed(2)}</strong></td>
+          <td>
+            <span class="badge ${o.status === 'completed' ? 'badge-botanical' : (o.status === 'ready' ? 'badge-gold' : 'badge-accent')}" style="font-size: 0.72rem;">
+              ${o.status}
+            </span>
+          </td>
+          <td style="text-align: right;">
+            <select class="form-control" style="padding: 0.2rem 0.4rem; font-size: 0.75rem; width: auto;" onchange="handleAdminOrderStatus('${o.orderNumber}', this.value)">
+              <option value="received" ${o.status === 'received' ? 'selected' : ''}>Received</option>
+              <option value="brewing" ${o.status === 'brewing' ? 'selected' : ''}>Brewing</option>
+              <option value="ready" ${o.status === 'ready' ? 'selected' : ''}>Ready</option>
+              <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>Completed</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminReservations(list) {
+      const tbody = document.getElementById('adminReservationsTbody');
+      tbody.innerHTML = list.map(r => `
+        <tr>
+          <td><strong>${r.date}</strong> <span style="color: var(--accent);">(${r.time})</span></td>
+          <td>
+            <strong>${r.name}</strong>
+            <div style="font-size: 0.75rem; color: var(--text-light);">${r.email}</div>
+          </td>
+          <td>${r.location}</td>
+          <td><span class="badge badge-neutral" style="font-size: 0.72rem;">${r.area}</span></td>
+          <td>${r.guests}</td>
+          <td style="color: var(--text-muted); font-size: 0.82rem;">${r.exp}</td>
+          <td>
+            <span class="badge ${r.status === 'seated' ? 'badge-botanical' : 'badge-gold'}" style="font-size: 0.72rem;">
+              ${r.status}
+            </span>
+          </td>
+          <td style="text-align: right;">
+            <button class="btn btn-sm btn-outline" onclick="toggleReservationStatus('${r.id}')">Toggle Seated</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminInquiries() {
+      const tbody = document.getElementById('adminInquiriesTbody');
+      tbody.innerHTML = adminInquiries.map(inq => `
+        <tr>
+          <td><span class="badge badge-accent" style="font-size: 0.72rem;">${inq.type}</span></td>
+          <td>
+            <strong>${inq.name}</strong>
+            <div style="font-size: 0.75rem; color: var(--text-light);">${inq.contact}</div>
+          </td>
+          <td><strong>${inq.subject}</strong></td>
+          <td>${inq.date}</td>
+          <td style="font-size: 0.82rem; color: var(--text-muted); max-width: 260px;">${inq.notes}</td>
+          <td style="font-size: 0.78rem; color: var(--text-light);">${inq.created}</td>
+          <td style="text-align: right;">
+            <a href="mailto:${inq.contact}" class="btn btn-sm btn-outline">Reply &rarr;</a>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminCareers() {
+      const tbody = document.getElementById('adminCareersTbody');
+      tbody.innerHTML = adminCareers.map(c => `
+        <tr>
+          <td><strong style="color: var(--accent);">${c.position}</strong></td>
+          <td><strong>${c.name}</strong></td>
+          <td style="font-size: 0.8rem;">${c.contact}</td>
+          <td style="font-size: 0.82rem; color: var(--text-muted);">${c.exp}</td>
+          <td><a href="#" style="color: var(--accent); text-decoration: underline; font-size: 0.82rem;">${c.portfolio}</a></td>
+          <td style="font-size: 0.82rem; color: var(--text-muted); max-width: 220px;">${c.why}</td>
+          <td style="text-align: right;">
+            <button class="btn btn-sm btn-primary" onclick="showToast('Interview invitation drafted for ' + '${c.name}')">Interview</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminReviews() {
+      const tbody = document.getElementById('adminReviewsTbody');
+      tbody.innerHTML = adminReviews.map((rev, idx) => `
+        <tr>
+          <td style="color: var(--accent); font-size: 0.95rem;">${'&#9733;'.repeat(rev.rating)}</td>
+          <td><strong>${rev.name}</strong></td>
+          <td style="font-size: 0.82rem; color: var(--text-muted);">${rev.loc}</td>
+          <td style="font-style: italic; font-size: 0.84rem; max-width: 280px;">&ldquo;${rev.comment}&rdquo;</td>
+          <td><span class="badge badge-botanical" style="font-size: 0.7rem;">Verified</span></td>
+          <td style="text-align: right;">
+            <input type="checkbox" ${rev.featured ? 'checked' : ''} onchange="toggleFeatureReview(${idx}, this.checked)"> Featured
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderAdminNewsletter() {
+      const tbody = document.getElementById('adminNewsletterTbody');
+      tbody.innerHTML = adminSubscribers.map((email, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${email}</strong></td>
+          <td><span class="badge badge-botanical" style="font-size: 0.7rem;">Subscribed (Active)</span></td>
+          <td style="text-align: right; color: var(--text-light); font-size: 0.82rem;">Weekly Dispatch</td>
+        </tr>
+      `).join('');
+    }
+
+    // Filters
+    function filterOrders(query) {
+      const q = query.toLowerCase().trim();
+      const filtered = adminOrders.filter(o => o.orderNumber.toLowerCase().includes(q) || o.customer.toLowerCase().includes(q) || o.items.toLowerCase().includes(q));
+      renderAdminOrders(filtered);
+    }
+
+    function filterOrdersByStatus(status) {
+      if (status === 'all') {
+        renderAdminOrders(adminOrders);
+      } else {
+        renderAdminOrders(adminOrders.filter(o => o.status === status));
+      }
+    }
+
+    function filterReservations(loc) {
+      if (loc === 'all') {
+        renderAdminReservations(adminReservations);
+      } else {
+        renderAdminReservations(adminReservations.filter(r => r.location.includes(loc)));
+      }
+    }
+
+    async function handleAdminOrderStatus(orderNum, newStatus) {
+      const order = adminOrders.find(o => o.orderNumber === orderNum);
+      if (order) {
+        order.status = newStatus;
+        if (typeof updateOrderStatusInSupabase === 'function') {
+          await updateOrderStatusInSupabase(orderNum, newStatus);
+        }
+        showToast(`Order #${orderNum} status updated to ${newStatus}`);
+      }
+    }
+
+    async function toggleReservationStatus(id) {
+      const res = adminReservations.find(r => r.id === id);
+      if (res) {
+        res.status = res.status === 'seated' ? 'confirmed' : 'seated';
+        renderAdminReservations(adminReservations);
+        if (typeof updateReservationStatusInSupabase === 'function') {
+          await updateReservationStatusInSupabase(id, res.status);
+        }
+        showToast(`Reservation for ${res.name} marked as ${res.status}`);
+      }
+    }
+
+    function toggleFeatureReview(idx, isChecked) {
+      adminReviews[idx].featured = isChecked;
+      showToast(isChecked ? 'Review pinned to featured showcase!' : 'Review removed from featured.');
+    }
+
+    function exportDataCSV() {
+      const headers = ['Type', 'Identifier', 'Name_or_Email', 'Detail', 'Payment_Method', 'Status'];
+      const rows = [
+        ...adminOrders.map(o => ['Order', o.orderNumber, o.customer, '$' + o.total.toFixed(2), o.paymentMethod || 'Pay at Counter', o.status]),
+        ...adminReservations.map(r => ['Reservation', r.date + ' ' + r.time, r.name, r.location, 'N/A', r.status]),
+        ...adminSubscribers.map(s => ['Subscriber', 'Weekly', s, 'Subscribed', 'N/A', 'active'])
+      ];
+      let csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'solaris_cafe_operations_audit.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Audit report exported to CSV successfully!');
+    }
+
+    async function refreshAdminData() {
+      showToast('Connecting and pulling fresh records from Supabase...');
+      // Merge live Supabase tables
+      if (typeof fetchAllOrdersFromSupabase === 'function') {
+        const liveOrders = await fetchAllOrdersFromSupabase();
+        if (liveOrders && liveOrders.length > 0) {
+          liveOrders.forEach(lo => {
+            if (!adminOrders.some(ao => ao.orderNumber === lo.order_number)) {
+              adminOrders.unshift({
+                orderNumber: lo.order_number,
+                customer: lo.customer_name,
+                email: lo.email,
+                items: Array.isArray(lo.items) ? lo.items.map(i => `${i.qty || 1}x ${i.title}`).join(', ') : 'Assorted Items',
+                subtotal: parseFloat(lo.subtotal) || 0,
+                discount: parseFloat(lo.discount) || 0,
+                total: parseFloat(lo.total) || 0,
+                paymentMethod: lo.payment_method || 'Pay at Counter',
+                status: lo.status || 'received'
+              });
+            }
+          });
+          renderAdminOrders(adminOrders);
+        }
+      }
+
+      if (typeof fetchAllReservationsFromSupabase === 'function') {
+        const liveRes = await fetchAllReservationsFromSupabase();
+        if (liveRes && liveRes.length > 0) {
+          liveRes.forEach(lr => {
+            if (!adminReservations.some(ar => ar.id === lr.id)) {
+              adminReservations.unshift({
+                id: lr.id,
+                date: lr.reservation_date || '2026-11-05',
+                time: lr.reservation_time,
+                name: lr.name,
+                email: lr.email,
+                location: lr.location,
+                area: lr.seating_area,
+                guests: lr.guests,
+                exp: lr.experience || 'Classic',
+                status: lr.status || 'confirmed'
+              });
+            }
+          });
+          renderAdminReservations(adminReservations);
+        }
+      }
+
+      if (typeof fetchAllSubscribersFromSupabase === 'function') {
+        const liveSubs = await fetchAllSubscribersFromSupabase();
+        if (liveSubs && liveSubs.length > 0) {
+          liveSubs.forEach(ls => {
+            if (!adminSubscribers.includes(ls.email)) {
+              adminSubscribers.push(ls.email);
+            }
+          });
+          renderAdminNewsletter();
+          document.getElementById('kpiSubscribers').textContent = adminSubscribers.length;
+        }
+      }
+      showToast('Operations data synchronized with Supabase.');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAdminOrders(adminOrders);
+      renderAdminReservations(adminReservations);
+      renderAdminInquiries();
+      renderAdminCareers();
+      renderAdminReviews();
+      renderAdminNewsletter();
+      setTimeout(refreshAdminData, 1500);
+    });
+  </script>
+</body>
+</html>

@@ -68,7 +68,7 @@
 
           <div style="margin-top: 2rem; border-top: 1px solid var(--border-light); padding-top: 1.25rem; display: flex; justify-content: space-between; align-items: center;">
             <a href="shop.html" class="btn btn-outline btn-sm">&larr; Continue Shopping</a>
-            <span style="font-size: 0.85rem; color: var(--text-light);">&#128274; 256-Bit Encrypted Checkout</span>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">&#127978; <strong>Pay at Counter</strong> • Cash, Cards & Contactless Accepted</span>
           </div>
         </div>
 
@@ -88,7 +88,7 @@
                 <strong id="summaryDiscount" style="color: var(--botanical);">-$0.00</strong>
               </div>
               <div style="display: flex; justify-content: space-between;">
-                <span style="color: var(--text-muted);">Carbon-Neutral Shipping:</span>
+                <span style="color: var(--text-muted);">Counter Pickup / Delivery:</span>
                 <span id="summaryShipping" style="color: var(--botanical); font-weight: 600;">FREE ($0.00)</span>
               </div>
               <div style="display: flex; justify-content: space-between;">
@@ -108,17 +108,17 @@
 
             <!-- Total Price Display -->
             <div style="border-top: 2px solid var(--border); padding-top: 1rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: baseline;">
-              <span style="font-size: 1.05rem; font-weight: 600;">Total Investment:</span>
+              <span style="font-size: 1.05rem; font-weight: 600;">Total Due at Counter:</span>
               <strong id="summaryTotal" style="font-size: 1.8rem; font-family: var(--font-serif); color: var(--accent);">$36.47</strong>
             </div>
 
             <button class="btn btn-primary btn-lg" style="width: 100%;" onclick="openCheckoutModal()">
-              Proceed to Secure Checkout &rarr;
+              Proceed to Checkout (Pay at Counter) &rarr;
             </button>
           </div>
 
           <div style="margin-top: 1.5rem; background-color: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.75rem; font-size: 0.8rem; color: var(--text-muted); text-align: center;">
-            Freshness Guarantee: If you aren't completely delighted with your beans, we will swap them for another roast on us.
+            &#127978; <strong>Exclusive Payment Method:</strong> Settle at the counter upon pickup via Cash, Card, or Apple Pay.
           </div>
         </div>
 
@@ -133,9 +133,9 @@
       
       <!-- Checkout Step Form -->
       <div id="checkoutStepForm">
-        <span class="badge badge-accent" style="margin-bottom: 0.5rem;">Step 1 of 2</span>
-        <h3 style="margin-bottom: 0.25rem;">Shipping & Payment Details</h3>
-        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">Where should we ship your freshly roasted beans?</p>
+        <span class="badge badge-accent" style="margin-bottom: 0.5rem;">Express Checkout</span>
+        <h3 style="margin-bottom: 0.25rem;">Guest & Counter Pickup Details</h3>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">Place your order online and pay directly at the counter upon pickup.</p>
 
         <form onsubmit="handleFinalCheckout(event)">
           <div class="grid-2">
@@ -149,39 +149,59 @@
             </div>
           </div>
 
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Email Address (for order receipt)</label>
+              <input type="email" id="chkEmail" class="form-control" required value="elena@example.com">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mobile Phone (for pickup alert)</label>
+              <input type="tel" id="chkPhone" class="form-control" required value="(555) 234-5678">
+            </div>
+          </div>
+
           <div class="form-group">
-            <label class="form-label">Email Address (for order tracking)</label>
-            <input type="email" id="chkEmail" class="form-control" required value="elena@example.com">
+            <label class="form-label">Solaris Pickup Counter Location</label>
+            <select class="form-control" id="chkPickupLocation" required>
+              <option value="SoHo Flagship Bar (432 Broome St)">SoHo Flagship Bar (432 Broome St, Manhattan)</option>
+              <option value="Brooklyn Roastery Lab (88 Water St)">Brooklyn Roastery Lab (88 Water St, DUMBO)</option>
+              <option value="Downtown Garden Pavilion (120 Broad St)">Downtown Garden Pavilion (120 Broad St, Financial District)</option>
+            </select>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Delivery Street Address</label>
-            <input type="text" id="chkAddress" class="form-control" required value="142 Mercer St, Apt 4B">
+            <label class="form-label">Special Preparation or Roasting Notes (Optional)</label>
+            <input type="text" id="chkNotes" class="form-control" placeholder="e.g. Extra hot, oat milk preferred, ground for Chemex...">
           </div>
 
-          <div class="grid-3">
-            <div class="form-group">
-              <label class="form-label">City</label>
-              <input type="text" id="chkCity" class="form-control" required value="New York">
+          <!-- Sole Payment Method: Pay at Counter -->
+          <div class="form-group" style="margin-top: 1rem;">
+            <label class="form-label">Payment Method (Only Option)</label>
+            <div style="background-color: var(--bg-card); border: 2px solid var(--accent); border-radius: var(--radius-sm); padding: 1.15rem; display: flex; align-items: flex-start; gap: 0.85rem; box-shadow: var(--shadow-sm);">
+              <input type="radio" id="payAtCounterOption" name="paymentMethod" value="Pay at Counter" checked readonly style="accent-color: var(--accent); width: 20px; height: 20px; margin-top: 0.15rem; cursor: pointer;">
+              <div style="flex: 1;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; flex-wrap: wrap; gap: 0.5rem;">
+                  <strong style="color: var(--text-main); font-size: 1rem;">Pay at Counter</strong>
+                  <span class="badge badge-accent" style="font-size: 0.72rem;">Only Option Available</span>
+                </div>
+                <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0 0 0.65rem 0; line-height: 1.45;">
+                  Pay upon collection at the counter with your preferred method. We accept Cash, Debit/Credit Cards, and Apple Pay / Contactless payments. No advance card info required.
+                </p>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                  <span class="badge badge-neutral" style="font-size: 0.72rem;">💵 Cash Accepted</span>
+                  <span class="badge badge-neutral" style="font-size: 0.72rem;">💳 Debit & Credit Cards</span>
+                  <span class="badge badge-neutral" style="font-size: 0.72rem;">📱 Apple Pay & NFC</span>
+                </div>
+              </div>
             </div>
-            <div class="form-group">
-              <label class="form-label">State</label>
-              <input type="text" id="chkState" class="form-control" required value="NY">
-            </div>
-            <div class="form-group">
-              <label class="form-label">ZIP Code</label>
-              <input type="text" id="chkZip" class="form-control" required value="10012">
-            </div>
-          </div>
-
-          <div class="form-group" style="margin-top: 0.5rem;">
-            <label class="form-label">Payment Card (Mock Simulator)</label>
-            <input type="text" class="form-control" required value="•••• •••• •••• 4242" readonly style="background-color: var(--bg-secondary);">
           </div>
 
           <div style="margin-top: 1.5rem; display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-weight: 700; color: var(--accent); font-size: 1.25rem;" id="modalTotalPay">$36.47</span>
-            <button type="submit" class="btn btn-primary btn-lg">Place Order &rarr;</button>
+            <div>
+              <span style="font-size: 0.8rem; color: var(--text-light); display: block;">Total Due at Counter:</span>
+              <span style="font-weight: 700; color: var(--accent); font-size: 1.35rem;" id="modalTotalPay">$36.47</span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">Place Order (Pay at Counter) &rarr;</button>
           </div>
         </form>
       </div>
@@ -189,21 +209,23 @@
       <!-- Receipt Confirmation View -->
       <div id="checkoutReceiptView" style="display: none; text-align: center; padding: 1rem 0;">
         <div style="font-size: 3rem; color: var(--botanical); line-height: 1; margin-bottom: 0.5rem;">&#10003;</div>
-        <span class="badge badge-botanical" style="margin-bottom: 0.5rem;">Order Confirmed</span>
-        <h2>Thank You For Your Order!</h2>
+        <span class="badge badge-botanical" style="margin-bottom: 0.5rem;">Ticket Sent to Barista Station</span>
+        <h2>Order Confirmed!</h2>
         <p style="font-size: 0.92rem; color: var(--text-muted); margin-bottom: 1.5rem;">
-          Order <strong id="receiptOrderNum">#SOLARIS-9482</strong> has been placed. We will roast and pack your coffee in Brooklyn, emailing your tracking number upon dispatch.
+          Your order <strong id="receiptOrderNum">#SOLARIS-9482</strong> is in queue. Please present this order number to the barista at the counter when you arrive.
         </p>
 
         <div style="background-color: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1.25rem; text-align: left; font-size: 0.88rem; margin-bottom: 1.5rem;">
-          <strong>Shipping To:</strong> <span id="receiptShippingTo">Elena Rostova • 142 Mercer St, Apt 4B, New York, NY 10012</span><br>
-          <strong>Shipping Method:</strong> USPS Priority Carbon-Neutral (2-3 business days)<br>
-          <strong>Packaging:</strong> 100% Home-Compostable Sealed Pouch
+          <div style="margin-bottom: 0.4rem;"><strong>Guest Name:</strong> <span id="receiptCustomerName">Elena Rostova</span></div>
+          <div style="margin-bottom: 0.4rem;"><strong>Pickup Counter:</strong> <span id="receiptPickupLocation">SoHo Flagship Bar (432 Broome St)</span></div>
+          <div style="margin-bottom: 0.4rem;"><strong>Payment Method:</strong> <span class="badge badge-accent" style="font-size: 0.72rem;">Pay at Counter</span> (Cash, Cards, Apple Pay)</div>
+          <div><strong>Total Balance Due:</strong> <strong id="receiptAmountDue" style="color: var(--accent); font-size: 1.05rem;">$36.47</strong></div>
         </div>
 
-        <div style="display: flex; gap: 1rem; justify-content: center;">
-          <a href="index.html" class="btn btn-primary">Return to Home</a>
-          <button class="btn btn-secondary" onclick="document.getElementById('checkoutModal').classList.remove('open')">Close Receipt</button>
+        <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+          <a href="barista-dashboard.html" class="btn btn-primary">Track on Barista Queue &rarr;</a>
+          <a href="index.html" class="btn btn-outline">Return to Home</a>
+          <button class="btn btn-secondary" onclick="document.getElementById('checkoutModal').classList.remove('open')">Close</button>
         </div>
       </div>
 
@@ -296,8 +318,10 @@
               <div style="font-size: 0.85rem; color: var(--text-light);">${item.size ? item.size : ''} ${item.grind ? '• ' + item.grind : ''}</div>
               <div style="font-weight: 700; color: var(--accent); margin-top: 0.35rem;">$${item.price.toFixed(2)} each</div>
             </div>
-            <div style="display: flex; align-items: center; gap: 0.5rem;">
-              <span style="font-size: 0.88rem; font-weight: 600;">Qty: ${item.qty}</span>
+            <div style="display: flex; align-items: center; gap: 0.4rem; border: 1px solid var(--border); border-radius: 4px; padding: 0.2rem 0.5rem; background: var(--bg-card);">
+              <button type="button" onclick="changeQty(${idx}, -1)" style="font-weight: 700; font-size: 1rem; color: var(--text-muted); padding: 0 0.35rem; line-height: 1;">&minus;</button>
+              <span style="font-size: 0.88rem; font-weight: 600; min-width: 1.5rem; text-align: center;">${item.qty}</span>
+              <button type="button" onclick="changeQty(${idx}, 1)" style="font-weight: 700; font-size: 1rem; color: var(--text-muted); padding: 0 0.35rem; line-height: 1;">&#43;</button>
             </div>
             <div style="font-weight: 700; font-size: 1.1rem; color: var(--text-main); min-width: 70px; text-align: right;">
               $${(item.price * item.qty).toFixed(2)}
@@ -308,6 +332,13 @@
       }
 
       calculateTotals();
+    }
+
+    function changeQty(idx, delta) {
+      if (typeof CartState.updateQty === 'function') {
+        CartState.updateQty(idx, delta);
+      }
+      renderFullCart();
     }
 
     function removeCartItem(idx) {
@@ -370,13 +401,12 @@
       const lName = document.getElementById('chkLastName').value.trim();
       const customerName = `${fName} ${lName}`.trim() || 'Elena Rostova';
       const email = document.getElementById('chkEmail').value.trim() || 'guest@example.com';
-      const address = document.getElementById('chkAddress').value.trim();
-      const city = document.getElementById('chkCity').value.trim();
-      const state = document.getElementById('chkState').value.trim();
-      const zip = document.getElementById('chkZip').value.trim();
-      const shippingAddress = `${address}, ${city}, ${state} ${zip}`.trim();
+      const phone = document.getElementById('chkPhone') ? document.getElementById('chkPhone').value.trim() : '';
+      const pickupLocation = document.getElementById('chkPickupLocation') ? document.getElementById('chkPickupLocation').value : 'SoHo Flagship Bar';
+      const notes = document.getElementById('chkNotes') ? document.getElementById('chkNotes').value.trim() : '';
+      const shippingAddress = `Pickup Counter: ${pickupLocation} • Phone: ${phone}${notes ? ' • Note: ' + notes : ''}`;
 
-      // Save order to Supabase
+      // Save order to Supabase with exclusive "Pay at Counter" payment method
       if (typeof saveOrderToSupabase === 'function') {
         await saveOrderToSupabase({
           orderNumber: orderNum,
@@ -387,19 +417,24 @@
           subtotal: parseFloat(subtotal.toFixed(2)),
           discount: parseFloat(discount.toFixed(2)),
           tax: parseFloat(tax.toFixed(2)),
-          total: parseFloat(total.toFixed(2))
+          total: parseFloat(total.toFixed(2)),
+          paymentMethod: 'Pay at Counter'
         });
       }
 
       // Update receipt UI elements
       const recNum = document.getElementById('receiptOrderNum');
       if (recNum) recNum.textContent = '#' + orderNum;
-      const recShip = document.getElementById('receiptShippingTo');
-      if (recShip) recShip.textContent = `${customerName} • ${shippingAddress}`;
+      const recName = document.getElementById('receiptCustomerName');
+      if (recName) recName.textContent = customerName;
+      const recLoc = document.getElementById('receiptPickupLocation');
+      if (recLoc) recLoc.textContent = pickupLocation;
+      const recDue = document.getElementById('receiptAmountDue');
+      if (recDue) recDue.textContent = '$' + total.toFixed(2);
 
       document.getElementById('checkoutStepForm').style.display = 'none';
       document.getElementById('checkoutReceiptView').style.display = 'block';
-      showToast('Order confirmed & recorded in Supabase!');
+      showToast('Order confirmed! Please pay at the counter upon pickup.');
       CartState.clear();
       updateCartUI();
       renderFullCart();

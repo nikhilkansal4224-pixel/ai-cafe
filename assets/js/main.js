@@ -36,7 +36,9 @@ const CAFE_PAGES = [
   { title: "Digital & Physical Gift Cards", url: "gift-cards.html", cat: "Journal & Rewards", desc: "Personalized vouchers with instant delivery" },
   { title: "Frequently Asked Questions", url: "faq.html", cat: "Support & Checkout", desc: "Sourcing, brewing, shipping, vegan options" },
   { title: "Contact Us & Inquiries", url: "contact.html", cat: "Support & Checkout", desc: "Get in touch, wholesale partnerships & support" },
-  { title: "Shopping Cart & Checkout", url: "cart.html", cat: "Support & Checkout", desc: "Order summary, promo codes & instant checkout" }
+  { title: "Shopping Cart & Checkout", url: "cart.html", cat: "Support & Checkout", desc: "Order summary, promo codes & instant checkout" },
+  { title: "Barista Station & Live Queue", url: "barista-dashboard.html", cat: "Operations", desc: "Live order queue, dial-in parameters & arrival tickets" },
+  { title: "Executive Admin Dashboard", url: "admin-dashboard.html", cat: "Operations", desc: "Revenue metrics, table bookings, applicant review & exports" }
 ];
 
 // 2. Persistent Shopping Cart State
@@ -75,6 +77,16 @@ const CartState = {
     this.items = current;
     showToast(`Added "${item.title}" to your cart`);
     openCartDrawer();
+  },
+  updateQty(index, delta) {
+    const current = this.items;
+    if (current[index]) {
+      current[index].qty += delta;
+      if (current[index].qty <= 0) {
+        current.splice(index, 1);
+      }
+      this.items = current;
+    }
   },
   removeItem(index) {
     const current = this.items;
@@ -138,8 +150,15 @@ function updateCartUI() {
           <img src="${item.img}" alt="${item.title}" class="cart-item-img">
           <div class="cart-item-info">
             <div class="cart-item-title">${item.title}</div>
-            <div class="cart-item-meta">${item.size ? item.size : ''} ${item.grind ? '• ' + item.grind : ''} (Qty: ${item.qty})</div>
-            <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+            <div class="cart-item-meta">${item.size ? item.size : ''} ${item.grind ? '• ' + item.grind : ''}</div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 0.35rem;">
+              <div style="display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid var(--border); border-radius: 4px; padding: 0.1rem 0.35rem; background: var(--bg-card);">
+                <button type="button" onclick="CartState.updateQty(${idx}, -1)" style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); padding: 0 0.25rem; line-height: 1;">&minus;</button>
+                <span style="font-size: 0.8rem; font-weight: 600; min-width: 1.1rem; text-align: center;">${item.qty}</span>
+                <button type="button" onclick="CartState.updateQty(${idx}, 1)" style="font-size: 0.85rem; font-weight: 700; color: var(--text-muted); padding: 0 0.25rem; line-height: 1;">&#43;</button>
+              </div>
+              <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+            </div>
           </div>
           <button class="cart-remove-btn" onclick="CartState.removeItem(${idx})" title="Remove item" style="color: var(--text-light); font-size: 1.2rem;">&times;</button>
         `;

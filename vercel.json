@@ -1,8 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
+  "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/barista", "destination": "/barista-dashboard", "permanent": false },
+    { "source": "/admin", "destination": "/admin-dashboard", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/", "destination": "/index.html" },
     { "source": "/menu", "destination": "/menu.html" },
@@ -25,9 +30,30 @@
     { "source": "/gift-cards", "destination": "/gift-cards.html" },
     { "source": "/faq", "destination": "/faq.html" },
     { "source": "/contact", "destination": "/contact.html" },
-    { "source": "/cart", "destination": "/cart.html" }
+    { "source": "/cart", "destination": "/cart.html" },
+    { "source": "/barista", "destination": "/barista-dashboard.html" },
+    { "source": "/barista-dashboard", "destination": "/barista-dashboard.html" },
+    { "source": "/admin", "destination": "/admin-dashboard.html" },
+    { "source": "/admin-dashboard", "destination": "/admin-dashboard.html" }
   ],
   "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [
