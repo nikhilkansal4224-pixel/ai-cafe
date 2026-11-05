@@ -4,3 +4,6 @@
 node_modules
 *.log
 .system_generated
+barista-portal
+admin-portal
+
