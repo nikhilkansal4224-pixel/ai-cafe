@@ -79,6 +79,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
     discount NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
     tax NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
     total NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
+    payment_method TEXT NOT NULL DEFAULT 'Pay at Counter',
     status TEXT NOT NULL DEFAULT 'received',
     created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now())
 );

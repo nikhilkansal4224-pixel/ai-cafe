@@ -36,9 +36,7 @@ const CAFE_PAGES = [
   { title: "Digital & Physical Gift Cards", url: "gift-cards.html", cat: "Journal & Rewards", desc: "Personalized vouchers with instant delivery" },
   { title: "Frequently Asked Questions", url: "faq.html", cat: "Support & Checkout", desc: "Sourcing, brewing, shipping, vegan options" },
   { title: "Contact Us & Inquiries", url: "contact.html", cat: "Support & Checkout", desc: "Get in touch, wholesale partnerships & support" },
-  { title: "Shopping Cart & Checkout", url: "cart.html", cat: "Support & Checkout", desc: "Order summary, promo codes & instant checkout" },
-  { title: "Barista Station & Live Queue", url: "barista-dashboard.html", cat: "Operations", desc: "Live order queue, dial-in parameters & arrival tickets" },
-  { title: "Executive Admin Dashboard", url: "admin-dashboard.html", cat: "Operations", desc: "Revenue metrics, table bookings, applicant review & exports" }
+  { title: "Shopping Cart & Checkout", url: "cart.html", cat: "Support & Checkout", desc: "Order summary, promo codes & instant checkout" }
 ];
 
 // 2. Persistent Shopping Cart State

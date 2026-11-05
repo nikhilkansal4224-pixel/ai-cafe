@@ -117,6 +117,7 @@ async function saveOrderToSupabase(orderData) {
       discount: orderData.discount || 0,
       tax: orderData.tax,
       total: orderData.total,
+      payment_method: orderData.paymentMethod || orderData.payment_method || 'Pay at Counter',
       status: 'received'
     }]).select();
 

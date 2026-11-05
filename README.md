@@ -58,11 +58,7 @@
 19. [gift-cards.html](file:///Users/nikhil/Downloads/ai%20cafe/gift-cards.html) — **Gift Cards & Digital Vouchers** (Live interactive voucher preview, color theme picker, custom messages, bag integration).
 20. [faq.html](file:///Users/nikhil/Downloads/ai%20cafe/faq.html) — **Help & Frequently Asked Questions** (Interactive live keyword search filter across roasting, cafe visits, shipping, and dietary topics).
 21. [contact.html](file:///Users/nikhil/Downloads/ai%20cafe/contact.html) — **Contact & Wholesale Inquiries** (Direct channels, location hotline, partner equipment program, and message form).
-22. [cart.html](file:///Users/nikhil/Downloads/ai%20cafe/cart.html) — **Shopping Bag & Checkout Flow** (Full itemized cart, promo code `FIRSTSIP` for 15% off, tax calculation, multi-step checkout modal with order receipt).
-
-### 5. Staff & Operations Consoles
-23. [barista-dashboard.html](file:///Users/nikhil/Downloads/ai%20cafe/barista-dashboard.html) — **Barista Command Center & Live Order Queue** (3-stage live Kanban board, extraction timer, dial-in parameters, hopper inventory & table arrivals).
-24. [admin-dashboard.html](file:///Users/nikhil/Downloads/ai%20cafe/admin-dashboard.html) — **Executive Admin & Operations Console** (Real-time revenue metrics, order statuses, table reservations, wholesale/event inquiries, job candidate reviews, and CSV audit export).
+22. [cart.html](file:///Users/nikhil/Downloads/ai%20cafe/cart.html) — **Shopping Bag & Checkout Flow** (Full itemized cart, promo code `FIRSTSIP` for 15% off, tax calculation, multi-step checkout modal with order receipt and Pay at Counter).
 
 ---
 

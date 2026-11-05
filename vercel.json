@@ -4,10 +4,6 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [
-    { "source": "/barista", "destination": "/barista-dashboard", "permanent": false },
-    { "source": "/admin", "destination": "/admin-dashboard", "permanent": false }
-  ],
   "rewrites": [
     { "source": "/", "destination": "/index.html" },
     { "source": "/menu", "destination": "/menu.html" },
@@ -30,11 +26,7 @@
     { "source": "/gift-cards", "destination": "/gift-cards.html" },
     { "source": "/faq", "destination": "/faq.html" },
     { "source": "/contact", "destination": "/contact.html" },
-    { "source": "/cart", "destination": "/cart.html" },
-    { "source": "/barista", "destination": "/barista-dashboard.html" },
-    { "source": "/barista-dashboard", "destination": "/barista-dashboard.html" },
-    { "source": "/admin", "destination": "/admin-dashboard.html" },
-    { "source": "/admin-dashboard", "destination": "/admin-dashboard.html" }
+    { "source": "/cart", "destination": "/cart.html" }
   ],
   "headers": [
     {
