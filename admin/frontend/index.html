@@ -1022,24 +1022,18 @@
       }
     }
 
-    async function updateAdminDbStatusDisplay(retries = 3) {
+    function updateAdminDbStatusDisplay(isLive) {
       const badge = document.getElementById('adminDbStatusText');
       const dot = document.getElementById('adminDbDot');
       if (!badge || !dot) return;
 
-      if (typeof checkSupabaseHealth === 'function') {
-        const res = await checkSupabaseHealth();
-        if (res && res.ok) {
-          dot.style.backgroundColor = '#2D6A4F';
-          badge.textContent = 'DB: Supabase Live';
-          return;
-        } else if (retries > 0) {
-          setTimeout(() => updateAdminDbStatusDisplay(retries - 1), 800);
-          return;
-        } else {
-          dot.style.backgroundColor = '#C48B28';
-          badge.textContent = 'DB: Local Persisted';
-        }
+      const live = (typeof isLive === 'boolean') ? isLive : (typeof getSupabaseSync === 'function' && Boolean(getSupabaseSync()));
+      if (live) {
+        dot.style.backgroundColor = '#2D6A4F';
+        badge.textContent = 'DB: Supabase Live';
+      } else {
+        dot.style.backgroundColor = '#C48B28';
+        badge.textContent = 'DB: Local Persisted';
       }
     }
 

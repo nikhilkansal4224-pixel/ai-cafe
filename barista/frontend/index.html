@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Solaris Barista Station & Live Order Queue | Specialty Coffee Management</title>
-  <meta name="description" content="Live barista station console for Solaris Café & Roastery: incoming order queue, shot timing, dial-in parameters, and table reservation arrivals.">
+  <meta name="description"
+    content="Live barista station console for Solaris Café & Roastery: incoming order queue, shot timing, dial-in parameters, and table reservation arrivals.">
   <link rel="stylesheet" href="assets/css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
@@ -17,6 +19,7 @@
       top: 0;
       z-index: 90;
     }
+
     .station-meta-badge {
       display: inline-flex;
       align-items: center;
@@ -29,6 +32,7 @@
       background-color: var(--bg-secondary);
       color: var(--text-main);
     }
+
     .live-dot {
       width: 8px;
       height: 8px;
@@ -37,22 +41,37 @@
       display: inline-block;
       animation: pulseDot 2s infinite;
     }
+
     @keyframes pulseDot {
-      0% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.85); }
-      100% { opacity: 1; transform: scale(1); }
+      0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
     }
+
     .kanban-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 1.5rem;
       margin-top: 1.5rem;
     }
+
     @media (max-width: 992px) {
       .kanban-grid {
         grid-template-columns: 1fr;
       }
     }
+
     .kanban-col {
       background-color: var(--bg-card-alt);
       border: 1px solid var(--border);
@@ -62,6 +81,7 @@
       flex-direction: column;
       min-height: 480px;
     }
+
     .kanban-col-header {
       display: flex;
       justify-content: space-between;
@@ -70,6 +90,7 @@
       margin-bottom: 1rem;
       border-bottom: 2px solid var(--border);
     }
+
     .ticket-card {
       background-color: var(--bg-card);
       border: 1px solid var(--border);
@@ -79,31 +100,37 @@
       box-shadow: var(--shadow-sm);
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
+
     .ticket-card:hover {
       box-shadow: var(--shadow-md);
       transform: translateY(-1px);
     }
+
     .ticket-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       margin-bottom: 0.5rem;
     }
+
     .ticket-num {
       font-weight: 700;
       font-size: 0.95rem;
       color: var(--accent);
     }
+
     .ticket-time {
       font-size: 0.75rem;
       color: var(--text-light);
     }
+
     .ticket-guest {
       font-size: 0.88rem;
       font-weight: 600;
       color: var(--text-main);
       margin-bottom: 0.35rem;
     }
+
     .ticket-items {
       list-style: none;
       padding: 0;
@@ -112,6 +139,7 @@
       border-bottom: 1px dashed var(--border);
       padding: 0.5rem 0;
     }
+
     .ticket-item-row {
       display: flex;
       justify-content: space-between;
@@ -119,16 +147,19 @@
       margin-bottom: 0.25rem;
       color: var(--text-muted);
     }
+
     .ticket-actions {
       display: flex;
       gap: 0.5rem;
       margin-top: 0.75rem;
     }
+
     .ticket-actions .btn {
       flex: 1;
       padding: 0.4rem 0.5rem;
       font-size: 0.8rem;
     }
+
     .hopper-meter {
       height: 8px;
       border-radius: 4px;
@@ -136,10 +167,12 @@
       overflow: hidden;
       margin-top: 0.35rem;
     }
+
     .hopper-fill {
       height: 100%;
       background-color: var(--accent);
     }
+
     .timer-readout {
       font-size: 2.5rem;
       font-weight: 700;
@@ -149,15 +182,19 @@
     }
   </style>
 </head>
+
 <body>
 
   <!-- Station Announcement Banner -->
   <div class="top-bar" style="background-color: #241A14; color: #FAF8F5;">
-    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1rem;">
-      <span style="font-size: 0.82rem;">☕ <strong>BARISTA CONSOLE</strong> • Station 1: SoHo Flagship Bar • Payment: <strong>Pay at Counter</strong> Active</span>
+    <div
+      style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1rem;">
+      <span style="font-size: 0.82rem;">☕ <strong>BARISTA CONSOLE</strong> • Station 1: SoHo Flagship Bar • Payment:
+        <strong>Pay at Counter</strong> Active</span>
       <div style="display: flex; gap: 1rem; align-items: center;">
         <span id="stationClock" style="font-size: 0.82rem; font-weight: 600;">--:--:--</span>
-        <a href="https://solaris-artisan-cafe.vercel.app" target="_blank" style="color: #E8CDBB; text-decoration: underline; font-size: 0.82rem;">Visit Live Cafe &rarr;</a>
+        <a href="https://solaris-artisan-cafe.vercel.app" target="_blank"
+          style="color: #E8CDBB; text-decoration: underline; font-size: 0.82rem;">Visit Live Cafe &rarr;</a>
       </div>
     </div>
   </div>
@@ -166,7 +203,10 @@
   <header class="site-header">
     <div class="container nav-wrap">
       <a href="index.html" class="brand-logo">
-        <svg viewBox="0 0 24 24"><path d="M18.5 3H6c-1.1 0-2 .9-2 2v5.71c0 3.83 2.95 7.18 6.78 7.29 3.96.12 7.22-3.06 7.22-7V9h.5c1.93 0 3.5-1.57 3.5-3.5S20.43 3 18.5 3zm-2 6V5h2c.83 0 1.5.67 1.5 1.5S19.33 8 18.5 8H16.5v1zM4 19h16v2H4z"/></svg>
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M18.5 3H6c-1.1 0-2 .9-2 2v5.71c0 3.83 2.95 7.18 6.78 7.29 3.96.12 7.22-3.06 7.22-7V9h.5c1.93 0 3.5-1.57 3.5-3.5S20.43 3 18.5 3zm-2 6V5h2c.83 0 1.5.67 1.5 1.5S19.33 8 18.5 8H16.5v1zM4 19h16v2H4z" />
+        </svg>
         <div>
           <span class="brand-name">SOLARIS</span>
           <span class="brand-tagline">Barista Command Center</span>
@@ -178,11 +218,16 @@
           <span class="live-dot"></span>
           <span>Station Active</span>
         </span>
-        <button id="dbStatusBadge" class="btn btn-outline btn-sm" onclick="openDbConfigModal()" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; font-size: 0.8rem;" title="Configure Supabase Database">
-          <span id="dbDot" style="width: 8px; height: 8px; border-radius: 50%; background-color: #C48B28; display: inline-block;"></span>
+        <button id="dbStatusBadge" class="btn btn-outline btn-sm" onclick="openDbConfigModal()"
+          style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; font-size: 0.8rem;"
+          title="Configure Supabase Database">
+          <span id="dbDot"
+            style="width: 8px; height: 8px; border-radius: 50%; background-color: #C48B28; display: inline-block;"></span>
           <span id="dbStatusText">DB: Persisted</span>
         </button>
-        <select id="stationLocationPicker" class="form-control" style="padding: 0.35rem 0.75rem; font-size: 0.85rem; width: auto;" onchange="handleLocationChange(this.value)">
+        <select id="stationLocationPicker" class="form-control"
+          style="padding: 0.35rem 0.75rem; font-size: 0.85rem; width: auto;"
+          onchange="handleLocationChange(this.value)">
           <option value="SoHo">SoHo Flagship Bar</option>
           <option value="Brooklyn">Brooklyn Roastery Lab</option>
           <option value="Downtown">Downtown Garden</option>
@@ -192,7 +237,8 @@
       </div>
 
       <div class="nav-actions">
-        <a href="https://solaris-artisan-cafe.vercel.app" target="_blank" class="btn btn-sm btn-outline">Live Cafe &rarr;</a>
+        <a href="https://solaris-artisan-cafe.vercel.app" target="_blank" class="btn btn-sm btn-outline">Live Cafe
+          &rarr;</a>
       </div>
     </div>
   </header>
@@ -202,14 +248,15 @@
        ========================================================================= -->
   <section class="section" style="padding-top: 2rem; padding-bottom: 1.5rem;">
     <div class="container">
-      
+
       <div class="bento-grid">
-        
+
         <!-- Bento 1: Active Tickets KPI (Span 3) -->
         <div class="bento-card col-span-3 bg-sand" style="padding: 1.25rem;">
           <span class="bento-tag badge-accent">Live Orders</span>
           <div style="display: flex; align-items: baseline; gap: 0.75rem; margin-top: 0.5rem;">
-            <div class="bento-stat" id="activeTicketsCount" style="color: var(--accent); font-size: 2.2rem; font-family: var(--font-serif); font-weight: 700;">3</div>
+            <div class="bento-stat" id="activeTicketsCount"
+              style="color: var(--accent); font-size: 2.2rem; font-family: var(--font-serif); font-weight: 700;">3</div>
             <span style="font-size: 0.85rem; color: var(--text-light);">Tickets in Progress</span>
           </div>
           <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
@@ -221,7 +268,9 @@
         <div class="bento-card col-span-3 bg-white" style="padding: 1.25rem;">
           <span class="bento-tag badge-botanical">Table Bookings</span>
           <div style="display: flex; align-items: baseline; gap: 0.75rem; margin-top: 0.5rem;">
-            <div class="bento-stat" id="activeReservationsCount" style="color: var(--botanical); font-size: 2.2rem; font-family: var(--font-serif); font-weight: 700;">4</div>
+            <div class="bento-stat" id="activeReservationsCount"
+              style="color: var(--botanical); font-size: 2.2rem; font-family: var(--font-serif); font-weight: 700;">4
+            </div>
             <span style="font-size: 0.85rem; color: var(--text-light);">Parties Today</span>
           </div>
           <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
@@ -235,7 +284,8 @@
           <div style="font-size: 0.95rem; font-weight: 700; margin-top: 0.35rem; color: var(--text-main);">
             Mount Kenya Peaberry
           </div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
+          <div
+            style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
             <span>Dose: <strong>18.5g</strong></span>
             <span>Yield: <strong>38.0g</strong></span>
             <span>Time: <strong>27s</strong></span>
@@ -253,14 +303,18 @@
               <span>Main: Kenya Peaberry</span>
               <strong>85%</strong>
             </div>
-            <div class="hopper-meter"><div class="hopper-fill" style="width: 85%;"></div></div>
+            <div class="hopper-meter">
+              <div class="hopper-fill" style="width: 85%;"></div>
+            </div>
           </div>
           <div style="margin-top: 0.4rem;">
             <div style="display: flex; justify-content: space-between; font-size: 0.78rem;">
               <span>Single: Pink Bourbon</span>
               <strong style="color: #B25A24;">42%</strong>
             </div>
-            <div class="hopper-meter"><div class="hopper-fill" style="width: 42%; background-color: var(--accent);"></div></div>
+            <div class="hopper-meter">
+              <div class="hopper-fill" style="width: 42%; background-color: var(--accent);"></div>
+            </div>
           </div>
         </div>
 
@@ -274,11 +328,13 @@
        ========================================================================= -->
   <section class="section" style="padding-top: 0; padding-bottom: 3rem;">
     <div class="container">
-      
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
+
+      <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;">
         <div>
           <h2 style="margin-bottom: 0.25rem;">Live Barista Order Queue</h2>
-          <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">Advance tickets through brew, steam, and pass stages. Collect payment at counter upon handoff.</p>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin: 0;">Advance tickets through brew, steam, and
+            pass stages. Collect payment at counter upon handoff.</p>
         </div>
         <div style="display: flex; gap: 0.5rem;">
           <button class="btn btn-sm btn-outline" onclick="loadAllTickets()">⟳ Refresh Feed</button>
@@ -288,7 +344,7 @@
 
       <!-- Kanban 3-Column Board -->
       <div class="kanban-grid">
-        
+
         <!-- Column 1: Received / In Queue -->
         <div class="kanban-col" id="colReceived">
           <div class="kanban-col-header">
@@ -341,13 +397,16 @@
        ========================================================================= -->
   <section class="section" style="padding-top: 0; padding-bottom: 4rem;">
     <div class="container">
-      
+
       <div class="bento-card col-span-12 bg-white" style="padding: 2rem;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div
+          style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
           <div>
             <span class="badge badge-botanical" style="margin-bottom: 0.35rem;">Floor Host & Seating</span>
             <h3 style="margin-bottom: 0.25rem;">Today's Table & Tasting Room Arrivals</h3>
-            <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Synchronized bookings from <a href="https://solaris-artisan-cafe.vercel.app/reservations" target="_blank" style="color: var(--accent); text-decoration: underline;">Guest Reservations</a>.</p>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Synchronized bookings from <a
+                href="https://solaris-artisan-cafe.vercel.app/reservations" target="_blank"
+                style="color: var(--accent); text-decoration: underline;">Guest Reservations</a>.</p>
           </div>
           <button class="btn btn-sm btn-outline" onclick="loadReservationsList()">⟳ Refresh Bookings</button>
         </div>
@@ -381,10 +440,11 @@
       <button class="modal-close" onclick="closeRatioTool()">&times;</button>
       <span class="badge badge-accent" style="margin-bottom: 0.5rem;">Shot Timer & Dial-In</span>
       <h3>Grouphead Extraction Timer</h3>
-      
+
       <div style="margin: 1.5rem 0;">
         <div class="timer-readout" id="bTimerDisplay">00.0s</div>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;" id="bTimerTarget">Target window: 25.0s – 30.0s</p>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;" id="bTimerTarget">Target window:
+          25.0s – 30.0s</p>
       </div>
 
       <div style="display: flex; gap: 0.75rem; justify-content: center; margin-bottom: 1.5rem;">
@@ -392,7 +452,8 @@
         <button class="btn btn-secondary" onclick="resetBaristaTimer()">Reset</button>
       </div>
 
-      <div style="background-color: var(--bg-card-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; text-align: left; font-size: 0.84rem;">
+      <div
+        style="background-color: var(--bg-card-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; text-align: left; font-size: 0.84rem;">
         <strong>Quick Extraction Diagnostics:</strong>
         <ul style="padding-left: 1.25rem; margin: 0.35rem 0 0 0; color: var(--text-muted);">
           <li>&lt; 22s: Underextracted • Increase dose or grind finer</li>
@@ -411,25 +472,32 @@
         <span class="badge badge-accent" style="margin-bottom: 0.35rem;">Backend Connection</span>
         <h3 style="margin: 0; font-family: var(--font-serif);">Supabase Database Settings</h3>
       </div>
-      
+
       <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5;">
-        Orders and status updates are saved permanently in local browser storage so completed orders never reappear on refresh. To synchronize orders in real-time across multiple devices and staff, connect your active Supabase project credentials below.
+        Orders and status updates are saved permanently in local browser storage so completed orders never reappear on
+        refresh. To synchronize orders in real-time across multiple devices and staff, connect your active Supabase
+        project credentials below.
       </p>
 
       <div class="form-group" style="margin-bottom: 1rem;">
         <label class="form-label" style="font-size: 0.8rem; font-weight: 600;">Supabase Project URL</label>
-        <input type="text" id="cfgDbUrl" class="form-control" placeholder="https://yourproject.supabase.co" style="font-size: 0.85rem;" />
+        <input type="text" id="cfgDbUrl" class="form-control" placeholder="https://yourproject.supabase.co"
+          style="font-size: 0.85rem;" />
       </div>
 
       <div class="form-group" style="margin-bottom: 1.25rem;">
         <label class="form-label" style="font-size: 0.8rem; font-weight: 600;">Supabase Anon Public API Key</label>
-        <input type="password" id="cfgDbKey" class="form-control" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." style="font-size: 0.85rem;" />
+        <input type="password" id="cfgDbKey" class="form-control" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          style="font-size: 0.85rem;" />
       </div>
 
-      <div id="dbModalStatusMsg" style="margin-bottom: 1.25rem; padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.84rem; display: none;"></div>
+      <div id="dbModalStatusMsg"
+        style="margin-bottom: 1.25rem; padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.84rem; display: none;">
+      </div>
 
       <div style="display: flex; gap: 0.75rem; justify-content: space-between; align-items: center; flex-wrap: wrap;">
-        <button class="btn btn-sm btn-outline" style="color: #9C2A2A; border-color: #9C2A2A;" onclick="resetDemoOrders()">Reset Demo Orders</button>
+        <button class="btn btn-sm btn-outline" style="color: #9C2A2A; border-color: #9C2A2A;"
+          onclick="resetDemoOrders()">Reset Demo Orders</button>
         <div style="display: flex; gap: 0.5rem;">
           <button class="btn btn-sm btn-secondary" onclick="closeDbConfigModal()">Cancel</button>
           <button class="btn btn-sm btn-primary" onclick="saveDbConfig()">Test &amp; Save</button>
@@ -444,7 +512,8 @@
       <div class="footer-top">
         <div class="footer-brand">
           <h3>SOLARIS BARISTA CONSOLE</h3>
-          <p>Artisanal specialty coffee roastery and organic bakery. Live Barista HUD & Order Queue Station connected to Supabase PostgreSQL.</p>
+          <p>Artisanal specialty coffee roastery and organic bakery. Live Barista HUD & Order Queue Station connected to
+            Supabase PostgreSQL.</p>
         </div>
         <div class="footer-col">
           <h5>Station Controls</h5>
@@ -467,7 +536,8 @@
       </div>
       <div class="footer-bottom">
         <div>&copy; 2026 Solaris Café & Roastery Inc. All rights reserved. • Standalone Barista Console Portal</div>
-        <div><a href="https://solaris-artisan-cafe.vercel.app" target="_blank" style="color: #DDD4CA; text-decoration: underline;">Visit Customer Facing Site</a></div>
+        <div><a href="https://solaris-artisan-cafe.vercel.app" target="_blank"
+            style="color: #DDD4CA; text-decoration: underline;">Visit Customer Facing Site</a></div>
       </div>
     </div>
   </footer>
@@ -568,13 +638,13 @@
           completed.push(orderNumber);
           localStorage.setItem('solaris_completed_order_ids', JSON.stringify(completed));
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function saveBaristaOrders() {
       try {
         localStorage.setItem('solaris_barista_orders', JSON.stringify(ordersList));
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function loadSavedBaristaOrders() {
@@ -582,7 +652,7 @@
       let overrides = {};
       try {
         overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         const saved = localStorage.getItem('solaris_barista_orders');
@@ -594,7 +664,7 @@
               .map(t => overrides[t.orderNumber] ? { ...t, status: overrides[t.orderNumber] } : t);
           }
         }
-      } catch (e) {}
+      } catch (e) { }
 
       return DEFAULT_BARISTA_ORDERS
         .filter(t => !completedIds.includes(t.orderNumber) && overrides[t.orderNumber] !== 'completed')
@@ -604,14 +674,14 @@
     function saveBaristaReservations() {
       try {
         localStorage.setItem('solaris_barista_reservations', JSON.stringify(reservationsList));
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function loadSavedBaristaReservations() {
       let overrides = {};
       try {
         overrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         const saved = localStorage.getItem('solaris_barista_reservations');
@@ -621,7 +691,7 @@
             return parsed.map(r => overrides[r.id] ? { ...r, status: overrides[r.id] } : r);
           }
         }
-      } catch (e) {}
+      } catch (e) { }
 
       return DEFAULT_BARISTA_RESERVATIONS.map(r => overrides[r.id] ? { ...r, status: overrides[r.id] } : r);
     }
@@ -835,10 +905,10 @@
             </span>
           </td>
           <td style="padding: 0.85rem 0.5rem; text-align: right;">
-            ${res.status !== 'seated' ? 
-              `<button class="btn btn-sm btn-outline" onclick="seatReservation('${res.id}')">Seat Party</button>` :
-              `<span style="color: var(--botanical); font-size: 0.8rem; font-weight: 600;">&#10003; Seated</span>`
-            }
+            ${res.status !== 'seated' ?
+          `<button class="btn btn-sm btn-outline" onclick="seatReservation('${res.id}')">Seat Party</button>` :
+          `<span style="color: var(--botanical); font-size: 0.8rem; font-weight: 600;">&#10003; Seated</span>`
+        }
           </td>
         </tr>
       `).join('');
@@ -865,7 +935,7 @@
       let overrides = {};
       try {
         overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
-      } catch (e) {}
+      } catch (e) { }
 
       if (typeof fetchAllOrdersFromSupabase === 'function') {
         const sbOrders = await fetchAllOrdersFromSupabase();
@@ -920,7 +990,7 @@
       let overrides = {};
       try {
         overrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
-      } catch (e) {}
+      } catch (e) { }
 
       if (typeof fetchAllReservationsFromSupabase === 'function') {
         const sbRes = await fetchAllReservationsFromSupabase();
@@ -1174,4 +1244,5 @@
     });
   </script>
 </body>
+
 </html>
