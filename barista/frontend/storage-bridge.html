@@ -59,7 +59,7 @@
       return;
     }
 
-    if (msg.type === 'SOLARIS_UPDATE_ORDER_STATUS') {
+    if (msg.type === 'SOLARIS_UPDATE_ORDER_STATUS' || msg.type === 'SOLARIS_ORDER_STATUS_CHANGED') {
       const { orderNumber, status } = msg;
       if (orderNumber && status) {
         // Save to central storage

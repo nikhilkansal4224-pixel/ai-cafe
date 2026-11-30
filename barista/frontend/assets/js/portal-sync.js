@@ -126,7 +126,7 @@
   const SolarisSync = {
     init: initBridge,
 
-    updateOrderStatus: function (orderNumber, status, fromSupabase = false) {
+    updateOrderStatus: function (orderNumber, status) {
       applyLocalOverride(orderNumber, status);
 
       // Send to bridge
@@ -146,11 +146,6 @@
           });
         } catch (e) {}
       }
-
-      // Supabase update only if not already initiated by Supabase
-      if (!fromSupabase && typeof updateOrderStatusInSupabase === 'function') {
-        updateOrderStatusInSupabase(orderNumber, status, true).catch(() => {});
-      }
     },
 
     onOrderUpdate: function (cb) {
@@ -165,10 +160,8 @@
       sendToBridge({ type: 'SOLARIS_RESET_DEMO' });
     },
 
-    startPolling: function (intervalMs) {
-      setInterval(() => {
-        sendToBridge({ type: 'SOLARIS_GET_STATE' });
-      }, intervalMs || 3000);
+    startPolling: function () {
+      // Event-driven real-time sync via BroadcastChannel and iframe postMessage; no interval polling needed
     }
   };
 
