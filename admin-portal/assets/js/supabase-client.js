@@ -399,7 +399,26 @@ async function updateOrderStatusInSupabase(orderNumber, newStatus) {
     const overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
     overrides[orderNumber] = newStatus;
     localStorage.setItem('solaris_order_status_overrides', JSON.stringify(overrides));
+
+    if (newStatus === 'completed') {
+      const comp = JSON.parse(localStorage.getItem('solaris_completed_order_ids') || '[]');
+      if (!comp.includes(orderNumber)) {
+        comp.push(orderNumber);
+        localStorage.setItem('solaris_completed_order_ids', JSON.stringify(comp));
+      }
+    }
+
+    const adminOrders = JSON.parse(localStorage.getItem('solaris_admin_orders') || '[]');
+    const existing = adminOrders.find(o => (o.orderNumber || o.order_number) === orderNumber);
+    if (existing) {
+      existing.status = newStatus;
+      localStorage.setItem('solaris_admin_orders', JSON.stringify(adminOrders));
+    }
   } catch (e) {}
+
+  if (typeof window !== 'undefined' && window.SolarisSync && typeof window.SolarisSync.updateOrderStatus === 'function') {
+    window.SolarisSync.updateOrderStatus(orderNumber, newStatus);
+  }
 
   try {
     const sb = await getSupabase();

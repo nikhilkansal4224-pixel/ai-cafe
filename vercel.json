@@ -26,19 +26,31 @@
     { "source": "/gift-cards", "destination": "/gift-cards.html" },
     { "source": "/faq", "destination": "/faq.html" },
     { "source": "/contact", "destination": "/contact.html" },
-    { "source": "/cart", "destination": "/cart.html" }
+    { "source": "/cart", "destination": "/cart.html" },
+    { "source": "/admin", "destination": "/admin-portal/index.html" },
+    { "source": "/barista", "destination": "/barista-portal/index.html" },
+    { "source": "/storage-bridge", "destination": "/storage-bridge.html" }
   ],
   "headers": [
+    {
+      "source": "/storage-bridge(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors *"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "SAMEORIGIN"
         },
         {
           "key": "Referrer-Policy",

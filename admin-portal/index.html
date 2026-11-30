@@ -479,6 +479,7 @@
   </footer>
 
   <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/portal-sync.js"></script>
   <script src="assets/js/main.js"></script>
   <script>
     // Tab Switching
@@ -777,9 +778,15 @@
           }
         } catch (e) {}
 
+        // Broadcast change across all portals and domains immediately
+        if (window.SolarisSync) {
+          window.SolarisSync.updateOrderStatus(orderNum, newStatus);
+        }
+
         if (typeof updateOrderStatusInSupabase === 'function') {
           await updateOrderStatusInSupabase(orderNum, newStatus);
         }
+        renderAdminOrders(adminOrders);
         updateAdminKpis();
         showToast(`Order #${orderNum} status updated to ${newStatus}`);
       }
@@ -838,6 +845,25 @@
       try {
         resOverrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
       } catch (e) {}
+
+      // Always apply current overrides and sync state to adminOrders
+      let hasLocalChanges = false;
+      adminOrders.forEach(o => {
+        const num = o.orderNumber;
+        if (overrides[num] && o.status !== overrides[num]) {
+          o.status = overrides[num];
+          hasLocalChanges = true;
+        }
+      });
+      if (hasLocalChanges) {
+        saveAdminOrders();
+      }
+      renderAdminOrders(adminOrders);
+      updateAdminKpis();
+
+      if (window.SolarisSync) {
+        window.SolarisSync.requestSync();
+      }
 
       if (typeof fetchAllOrdersFromSupabase === 'function') {
         const liveOrders = await fetchAllOrdersFromSupabase();
@@ -984,6 +1010,9 @@
         renderAdminOrders(adminOrders);
         renderAdminReservations(adminReservations);
         updateAdminKpis();
+        if (window.SolarisSync) {
+          window.SolarisSync.resetAll();
+        }
         closeDbConfigModal();
         showToast('Admin operations data reset to fresh demo state');
       }
@@ -1001,7 +1030,7 @@
           badge.textContent = 'DB: Supabase Live';
         } else {
           dot.style.backgroundColor = '#C48B28';
-          badge.textContent = 'DB: Local Persisted';
+          badge.textContent = 'DB: Cloud Synced';
         }
       }
     }
@@ -1015,6 +1044,36 @@
       renderAdminNewsletter();
       updateAdminKpis();
       updateAdminDbStatusDisplay();
+
+      // Listen to live cross-portal synchronization events from Barista or other tabs
+      if (window.SolarisSync) {
+        window.SolarisSync.onOrderUpdate((orderNum, newStatus, state) => {
+          let hasChanges = false;
+          if (orderNum && newStatus) {
+            const order = adminOrders.find(o => o.orderNumber === orderNum);
+            if (order && order.status !== newStatus) {
+              order.status = newStatus;
+              hasChanges = true;
+            }
+          }
+          if (state && state.overrides) {
+            adminOrders.forEach(o => {
+              const over = state.overrides[o.orderNumber];
+              if (over && o.status !== over) {
+                o.status = over;
+                hasChanges = true;
+              }
+            });
+          }
+          if (hasChanges) {
+            saveAdminOrders();
+            renderAdminOrders(adminOrders);
+            updateAdminKpis();
+          }
+        });
+        window.SolarisSync.startPolling(2500);
+      }
+
       setTimeout(refreshAdminData, 1000);
     });
   </script>

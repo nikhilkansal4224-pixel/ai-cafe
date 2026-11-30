@@ -472,6 +472,7 @@
   </footer>
 
   <script src="assets/js/supabase-client.js"></script>
+  <script src="assets/js/portal-sync.js"></script>
   <script src="assets/js/main.js"></script>
   <script>
     // Live Barista Queue Logic
@@ -763,6 +764,9 @@
         saveBaristaOrders();
         playChime();
         renderTickets();
+        if (window.SolarisSync) {
+          window.SolarisSync.updateOrderStatus(orderNumber, newStatus);
+        }
         if (typeof updateOrderStatusInSupabase === 'function') {
           await updateOrderStatusInSupabase(orderNumber, newStatus);
         }
@@ -779,6 +783,9 @@
       saveBaristaOrders();
       playChime();
       renderTickets();
+      if (window.SolarisSync) {
+        window.SolarisSync.updateOrderStatus(orderNumber, 'completed');
+      }
       if (typeof updateOrderStatusInSupabase === 'function') {
         await updateOrderStatusInSupabase(orderNumber, 'completed');
       }
@@ -1089,6 +1096,51 @@
       renderTickets();
       renderReservations();
       updateDbStatusDisplay();
+
+      // Listen to live cross-portal synchronization events from Admin or other tabs
+      if (window.SolarisSync) {
+        window.SolarisSync.onOrderUpdate((orderNum, newStatus, state) => {
+          let hasChanges = false;
+          const completedIds = getCompletedOrderIds();
+          if (newStatus === 'completed' || (state && state.completed && state.completed.includes(orderNum))) {
+            const idx = ordersList.findIndex(t => t.orderNumber === orderNum);
+            if (idx !== -1) {
+              ordersList.splice(idx, 1);
+              hasChanges = true;
+            }
+          } else if (orderNum && newStatus) {
+            const ticket = ordersList.find(t => t.orderNumber === orderNum);
+            if (ticket && ticket.status !== newStatus) {
+              ticket.status = newStatus;
+              hasChanges = true;
+            }
+          }
+          if (state && state.overrides) {
+            Object.keys(state.overrides).forEach(num => {
+              const st = state.overrides[num];
+              if (st === 'completed') {
+                const idx = ordersList.findIndex(t => t.orderNumber === num);
+                if (idx !== -1) {
+                  ordersList.splice(idx, 1);
+                  hasChanges = true;
+                }
+              } else {
+                const t = ordersList.find(e => e.orderNumber === num);
+                if (t && t.status !== st) {
+                  t.status = st;
+                  hasChanges = true;
+                }
+              }
+            });
+          }
+          if (hasChanges) {
+            saveBaristaOrders();
+            renderTickets();
+          }
+        });
+        window.SolarisSync.startPolling(2500);
+      }
+
       setTimeout(loadAllTickets, 1000);
       setTimeout(loadReservationsList, 1500);
     });

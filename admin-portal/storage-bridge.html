@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Solaris Cross-Portal Synchronization Bridge</title>
+</head>
+<body style="background: transparent;">
+<script>
+  // Solaris Cafe Cross-Origin Central Storage Bridge
+  const ALLOWED_ORIGIN_PATTERNS = [
+    /^https:\/\/solaris-artisan-cafe.*\.vercel\.app$/,
+    /^https:\/\/admin-portal.*\.vercel\.app$/,
+    /^https:\/\/barista-portal.*\.vercel\.app$/,
+    /^http:\/\/localhost:\d+$/,
+    /^http:\/\/127\.0\.0\.1:\d+$/
+  ];
+
+  function isOriginAllowed(origin) {
+    if (!origin) return false;
+    return ALLOWED_ORIGIN_PATTERNS.some(p => p.test(origin));
+  }
+
+  function getBridgeState() {
+    return {
+      overrides: JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}'),
+      completed: JSON.parse(localStorage.getItem('solaris_completed_order_ids') || '[]'),
+      adminOrders: JSON.parse(localStorage.getItem('solaris_admin_orders') || '[]'),
+      baristaOrders: JSON.parse(localStorage.getItem('solaris_barista_orders') || '[]'),
+      resOverrides: JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}')
+    };
+  }
+
+  const broadcastCh = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('solaris_portal_sync') : null;
+
+  function broadcastToConnected(data) {
+    if (broadcastCh) {
+      try { broadcastCh.postMessage(data); } catch (e) {}
+    }
+  }
+
+  window.addEventListener('message', (event) => {
+    if (!isOriginAllowed(event.origin)) return;
+    const msg = event.data;
+    if (!msg || typeof msg !== 'object') return;
+
+    if (msg.type === 'SOLARIS_PING') {
+      event.source.postMessage({
+        type: 'SOLARIS_PONG',
+        state: getBridgeState()
+      }, event.origin);
+      return;
+    }
+
+    if (msg.type === 'SOLARIS_GET_STATE') {
+      event.source.postMessage({
+        type: 'SOLARIS_STATE_DATA',
+        state: getBridgeState()
+      }, event.origin);
+      return;
+    }
+
+    if (msg.type === 'SOLARIS_UPDATE_ORDER_STATUS') {
+      const { orderNumber, status } = msg;
+      if (orderNumber && status) {
+        // Save to central storage
+        const overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
+        overrides[orderNumber] = status;
+        localStorage.setItem('solaris_order_status_overrides', JSON.stringify(overrides));
+
+        if (status === 'completed') {
+          const comp = JSON.parse(localStorage.getItem('solaris_completed_order_ids') || '[]');
+          if (!comp.includes(orderNumber)) {
+            comp.push(orderNumber);
+            localStorage.setItem('solaris_completed_order_ids', JSON.stringify(comp));
+          }
+        }
+
+        // Also update in admin orders if present
+        const adminOrders = JSON.parse(localStorage.getItem('solaris_admin_orders') || '[]');
+        const existing = adminOrders.find(o => (o.orderNumber || o.order_number) === orderNumber);
+        if (existing) {
+          existing.status = status;
+          localStorage.setItem('solaris_admin_orders', JSON.stringify(adminOrders));
+        }
+
+        // Notify caller and broadcast to others
+        const responseData = {
+          type: 'SOLARIS_ORDER_STATUS_CHANGED',
+          orderNumber,
+          status,
+          state: getBridgeState()
+        };
+        event.source.postMessage(responseData, event.origin);
+        broadcastToConnected(responseData);
+      }
+      return;
+    }
+
+    if (msg.type === 'SOLARIS_RESET_DEMO') {
+      localStorage.removeItem('solaris_completed_order_ids');
+      localStorage.removeItem('solaris_barista_orders');
+      localStorage.removeItem('solaris_admin_orders');
+      localStorage.removeItem('solaris_order_status_overrides');
+      localStorage.removeItem('solaris_res_status_overrides');
+      event.source.postMessage({
+        type: 'SOLARIS_STATE_DATA',
+        state: getBridgeState()
+      }, event.origin);
+      broadcastToConnected({ type: 'SOLARIS_STATE_DATA', state: getBridgeState() });
+    }
+  });
+
+  // Ready signal
+  try {
+    window.parent.postMessage({ type: 'SOLARIS_BRIDGE_READY', state: getBridgeState() }, '*');
+  } catch (e) {}
+</script>
+</body>
+</html>
