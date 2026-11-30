@@ -1,21 +1,14 @@
 {
   "name": "solaris-barista-portal",
   "version": "1.0.0",
-  "description": "Solaris Café & Roastery - Standalone Barista Command Center & Live Order Queue",
+  "description": "Solaris Café & Roastery - Barista Command Center & Live Order Queue (Standalone Project)",
   "scripts": {
-    "dev": "npx -y serve -l 5174 .",
-    "start": "npx -y serve -l 5174 .",
-    "build": "echo 'Barista Portal ready for deployment.'",
+    "dev": "npx -y serve -l 5175 .",
+    "start": "npx -y serve -l 5175 .",
+    "build": "echo 'Barista Portal assets ready for deployment.'",
     "deploy": "npx -y vercel --prod"
   },
-  "keywords": [
-    "barista",
-    "specialty-coffee",
-    "order-queue",
-    "kanban",
-    "supabase",
-    "vercel"
-  ],
+  "keywords": ["barista", "pos", "kds", "coffee", "live-queue", "supabase", "vercel"],
   "author": "Solaris Café",
   "license": "ISC"
 }

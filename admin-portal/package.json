@@ -1,21 +1,14 @@
 {
   "name": "solaris-admin-portal",
   "version": "1.0.0",
-  "description": "Solaris Café & Roastery - Standalone Executive Operations & Admin Console",
+  "description": "Solaris Café & Roastery - Executive Admin Management Console (Standalone Project)",
   "scripts": {
-    "dev": "npx -y serve -l 5175 .",
-    "start": "npx -y serve -l 5175 .",
-    "build": "echo 'Admin Portal ready for deployment.'",
+    "dev": "npx -y serve -l 5174 .",
+    "start": "npx -y serve -l 5174 .",
+    "build": "echo 'Admin Portal assets ready for deployment.'",
     "deploy": "npx -y vercel --prod"
   },
-  "keywords": [
-    "admin",
-    "operations",
-    "cafe-management",
-    "analytics",
-    "supabase",
-    "vercel"
-  ],
+  "keywords": ["admin", "dashboard", "cafe", "management", "supabase", "vercel"],
   "author": "Solaris Café",
   "license": "ISC"
 }

@@ -1,32 +1,25 @@
-# Solaris Café - Executive Management Console
+# Solaris Café & Roastery - Executive Admin Portal
 
-A standalone, self-contained portal designed for cafe operators, owners, and directors.
+> **Standalone Executive Operations & Management Console**  
+> Connects live to Supabase PostgreSQL database for real-time order tracking, table booking management, wholesale inquiry responses, job application reviews, customer reviews moderation, and newsletter subscriber CSV export.
 
-## 🚀 Features
+---
 
-- **Executive KPI Bento Grid**: Real-time Gross Revenue, Order Volume, Table Bookings, Club Subscribers, and Open Applicants.
-- **Pay at Counter Audit**: View and manage orders with Pay at Counter settlement.
-- **Table Reservations Suite**: Filter by location (SoHo, Brooklyn, Downtown) and seat parties in 1 click.
-- **Private Inquiries & Wholesale**: Manage wholesale coffee inquiries and private buyout event proposals.
-- **Job Applications Management**: Review candidates, experience, and portfolios from careers form.
-- **Reviews Moderation**: Approve and feature reviews on customer storefront.
-- **Newsletter Subscribers CSV Export**: 1-click export of mailing list to CSV.
-
-## 📦 How to Run Locally
+## 🚀 How to Run Locally
 
 ```bash
 cd admin-portal
-npm run dev
-# or
-npx serve -l 5175 .
+npx serve -l 5174 .
 ```
-Access at: http://localhost:5175
+Visit: **http://localhost:5174**
 
-## 🌐 Standalone Vercel Deployment
+---
 
-Deploy directly from this directory:
+## 🌐 Deploy as a Separate Vercel Project
+
 ```bash
 cd admin-portal
 npx vercel --prod
 ```
-Or in the Vercel Dashboard, import the repository and set the **Root Directory** to `admin-portal`.
+
+Or connect the `admin-portal` directory in the Vercel Dashboard as the Root Directory for a new project.

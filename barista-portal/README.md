@@ -1,31 +1,25 @@
-# Solaris Café - Barista Command Center
+# Solaris Café & Roastery - Barista Command Center
 
-A standalone, self-contained portal designed specifically for baristas behind the coffee bar.
+> **Standalone Barista Station & Live Order Queue Console**  
+> High-speed barista HUD featuring a 3-stage live Kanban board (Received -> Brewing -> Ready for Pass), Web Audio API chimes, shot extraction diagnostics timer, dial-in parameters, hopper inventory status, and today's table reservation arrivals.
 
-## 🚀 Features
+---
 
-- **Live 3-Stage Order Queue**: Received → Brewing/Steaming → Ready for Pass.
-- **Pay at Counter Verification**: Shows Pay at Counter status and order number lookup.
-- **Table Arrivals & Bookings**: Real-time reservations synchronized from Supabase.
-- **Dial-in Recipe Tracker**: Dose, yield, extraction time, and hopper stock levels.
-- **Extraction Diagnostics Stopwatch**: Real-time shot timer with target sweet-spot windows.
-- **Web Audio Chimes**: Auditory cues on new orders and status changes.
-
-## 📦 How to Run Locally
+## 🚀 How to Run Locally
 
 ```bash
 cd barista-portal
-npm run dev
-# or
-npx serve -l 5174 .
+npx serve -l 5175 .
 ```
-Access at: http://localhost:5174
+Visit: **http://localhost:5175**
 
-## 🌐 Standalone Vercel Deployment
+---
 
-Deploy directly from this directory:
+## 🌐 Deploy as a Separate Vercel Project
+
 ```bash
 cd barista-portal
 npx vercel --prod
 ```
-Or in the Vercel Dashboard, import the repository and set the **Root Directory** to `barista-portal`.
+
+Or connect the `barista-portal` directory in the Vercel Dashboard as the Root Directory for a new project.
