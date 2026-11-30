@@ -6,6 +6,7 @@
   <title>Solaris Barista Station & Live Order Queue | Specialty Coffee Management</title>
   <meta name="description" content="Live barista station console for Solaris Café & Roastery: incoming order queue, shot timing, dial-in parameters, and table reservation arrivals.">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     /* Barista Station Specific UI Styles (Strictly Zero Gradients • Clean Light Palette) */
     .station-header-bar {
@@ -471,10 +472,10 @@
     </div>
   </footer>
 
-  <script src="assets/js/env-config.js?v=2.1.0"></script>
-  <script src="assets/js/supabase-client.js?v=2.1.0"></script>
-  <script src="assets/js/portal-sync.js?v=2.1.0"></script>
-  <script src="assets/js/main.js?v=2.1.0"></script>
+  <script src="assets/js/env-config.js?v=2.2.0"></script>
+  <script src="assets/js/supabase-client.js?v=2.2.0"></script>
+  <script src="assets/js/portal-sync.js?v=2.2.0"></script>
+  <script src="assets/js/main.js?v=2.2.0"></script>
   <script>
     // Live Barista Queue Logic
     let soundEnabled = true;
@@ -1034,7 +1035,7 @@
       }
     }
 
-    async function updateDbStatusDisplay() {
+    async function updateDbStatusDisplay(retries = 3) {
       const badge = document.getElementById('dbStatusText');
       const dot = document.getElementById('dbDot');
       if (!badge || !dot) return;
@@ -1044,6 +1045,10 @@
         if (res && res.ok) {
           dot.style.backgroundColor = '#2D6A4F';
           badge.textContent = 'DB: Supabase Live';
+          return;
+        } else if (retries > 0) {
+          setTimeout(() => updateDbStatusDisplay(retries - 1), 800);
+          return;
         } else {
           dot.style.backgroundColor = '#C48B28';
           badge.textContent = 'DB: Local Persisted';
@@ -1104,9 +1109,23 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      // Clean up any stale credentials pointing to previous demo instance
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('solaris_supabase_url')) {
+        const stored = localStorage.getItem('solaris_supabase_url');
+        if (stored.includes('ethjhohikzkjkvbqzvgm')) {
+          localStorage.removeItem('solaris_supabase_url');
+          localStorage.removeItem('solaris_supabase_key');
+        }
+      }
+
       renderTickets();
       renderReservations();
       updateDbStatusDisplay();
+
+      // Trigger automatic background sync from live Supabase database
+      setTimeout(() => {
+        loadAllTickets();
+      }, 500);
 
       // Listen to live cross-portal synchronization events from Admin or other tabs
       if (window.SolarisSync) {

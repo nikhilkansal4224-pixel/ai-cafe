@@ -7,13 +7,26 @@
 
 const SUPABASE_CONFIG = {
   get url() {
-    return (typeof localStorage !== 'undefined' && localStorage.getItem('solaris_supabase_url')) ||
-           (typeof window !== 'undefined' && window.ENV_SUPABASE_URL) ||
+    if (typeof localStorage !== 'undefined') {
+      const stored = localStorage.getItem('solaris_supabase_url');
+      if (stored && (stored.includes('ethjhohikzkjkvbqzvgm') || !stored.startsWith('https://'))) {
+        localStorage.removeItem('solaris_supabase_url');
+        localStorage.removeItem('solaris_supabase_key');
+      }
+    }
+    return (typeof window !== 'undefined' && window.ENV_SUPABASE_URL) ||
+           (typeof localStorage !== 'undefined' && localStorage.getItem('solaris_supabase_url')) ||
            "https://uufvqkkcoorygvktbagu.supabase.co";
   },
   get anonKey() {
-    return (typeof localStorage !== 'undefined' && localStorage.getItem('solaris_supabase_key')) ||
-           (typeof window !== 'undefined' && window.ENV_SUPABASE_ANON_KEY) ||
+    if (typeof localStorage !== 'undefined') {
+      const stored = localStorage.getItem('solaris_supabase_key');
+      if (stored && stored.includes('ethjhohikzkjkvbqzvgm')) {
+        localStorage.removeItem('solaris_supabase_key');
+      }
+    }
+    return (typeof window !== 'undefined' && window.ENV_SUPABASE_ANON_KEY) ||
+           (typeof localStorage !== 'undefined' && localStorage.getItem('solaris_supabase_key')) ||
            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1ZnZxa2tjb29yeWd2a3RiYWd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4NzAyNzcsImV4cCI6MjEwOTQ0NjI3N30.bLfcD_cyc59dMQIq00EnBVLgnA7wnOoxydmYe5wvN8g";
   }
 };
@@ -67,10 +80,14 @@ async function checkSupabaseHealth() {
   try {
     const sb = await getSupabase();
     if (!sb) return { ok: false, error: 'Supabase JS SDK not loaded' };
-    const { data, error } = await sb.from('orders').select('count', { count: 'exact', head: true });
-    if (error) return { ok: false, error: error.message || 'Database error' };
-    return { ok: true };
+    const { data, error } = await sb.from('orders').select('id', { head: true, count: 'exact' });
+    if (error) {
+      console.warn("Supabase health check error:", error);
+      return { ok: false, error: error.message || 'Database error' };
+    }
+    return { ok: true, data };
   } catch (err) {
+    console.warn("Supabase health check exception:", err);
     return { ok: false, error: err.message || 'Network unreachable' };
   }
 }

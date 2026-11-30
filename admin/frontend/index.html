@@ -6,6 +6,7 @@
   <title>Solaris Café & Roastery | Executive Admin Operations Console</title>
   <meta name="description" content="Central administration dashboard for Solaris Café & Roastery: revenue analytics, e-commerce orders, table bookings, job applicants, and wholesale inquiries.">
   <link rel="stylesheet" href="assets/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     /* Admin Specific Styles (Flat Light Palette • Zero Gradients) */
     .admin-nav-tabs {
@@ -478,10 +479,10 @@
     </div>
   </footer>
 
-  <script src="assets/js/env-config.js?v=2.1.0"></script>
-  <script src="assets/js/supabase-client.js?v=2.1.0"></script>
-  <script src="assets/js/portal-sync.js?v=2.1.0"></script>
-  <script src="assets/js/main.js?v=2.1.0"></script>
+  <script src="assets/js/env-config.js?v=2.2.0"></script>
+  <script src="assets/js/supabase-client.js?v=2.2.0"></script>
+  <script src="assets/js/portal-sync.js?v=2.2.0"></script>
+  <script src="assets/js/main.js?v=2.2.0"></script>
   <script>
     // Tab Switching
     function switchAdminTab(tabKey, btn) {
@@ -1029,7 +1030,7 @@
       }
     }
 
-    async function updateAdminDbStatusDisplay() {
+    async function updateAdminDbStatusDisplay(retries = 3) {
       const badge = document.getElementById('adminDbStatusText');
       const dot = document.getElementById('adminDbDot');
       if (!badge || !dot) return;
@@ -1039,14 +1040,27 @@
         if (res && res.ok) {
           dot.style.backgroundColor = '#2D6A4F';
           badge.textContent = 'DB: Supabase Live';
+          return;
+        } else if (retries > 0) {
+          setTimeout(() => updateAdminDbStatusDisplay(retries - 1), 800);
+          return;
         } else {
           dot.style.backgroundColor = '#C48B28';
-          badge.textContent = 'DB: Cloud Synced';
+          badge.textContent = 'DB: Local Persisted';
         }
       }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      // Clean up any stale credentials pointing to previous demo instance
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('solaris_supabase_url')) {
+        const stored = localStorage.getItem('solaris_supabase_url');
+        if (stored.includes('ethjhohikzkjkvbqzvgm')) {
+          localStorage.removeItem('solaris_supabase_url');
+          localStorage.removeItem('solaris_supabase_key');
+        }
+      }
+
       renderAdminOrders(adminOrders);
       renderAdminReservations(adminReservations);
       renderAdminInquiries();
@@ -1055,6 +1069,11 @@
       renderAdminNewsletter();
       updateAdminKpis();
       updateAdminDbStatusDisplay();
+
+      // Trigger automatic background sync from live Supabase database
+      setTimeout(() => {
+        refreshAdminData();
+      }, 500);
 
       // Listen to live cross-portal synchronization events from Barista or other tabs
       if (window.SolarisSync) {
