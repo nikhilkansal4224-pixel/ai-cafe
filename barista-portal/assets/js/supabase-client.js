@@ -6,11 +6,40 @@
  */
 
 const SUPABASE_CONFIG = {
-  url: (typeof window !== 'undefined' && window.ENV_SUPABASE_URL) || "https://ethjhohikzkjkvbqzvgm.supabase.co",
-  anonKey: (typeof window !== 'undefined' && window.ENV_SUPABASE_ANON_KEY) || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0aGpob2hpa3pramt2YnF6dmdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5OTUwODAsImV4cCI6MjEwNzU3MTA4MH0.qYb1h9R2cbm76tJYzF6gxEfi2MlI2KKE7Usf9SeA1-E"
+  get url() {
+    return (typeof localStorage !== 'undefined' && localStorage.getItem('solaris_supabase_url')) ||
+           (typeof window !== 'undefined' && window.ENV_SUPABASE_URL) ||
+           "https://ethjhohikzkjkvbqzvgm.supabase.co";
+  },
+  get anonKey() {
+    return (typeof localStorage !== 'undefined' && localStorage.getItem('solaris_supabase_key')) ||
+           (typeof window !== 'undefined' && window.ENV_SUPABASE_ANON_KEY) ||
+           "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0aGpob2hpa3pramt2YnF6dmdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5OTUwODAsImV4cCI6MjEwNzU3MTA4MH0.qYb1h9R2cbm76tJYzF6gxEfi2MlI2KKE7Usf9SeA1-E";
+  }
 };
 
 let supabaseClient = null;
+
+// Allow dynamic reconfiguration of credentials
+function configureSupabaseCredentials(url, key) {
+  if (url && typeof localStorage !== 'undefined') localStorage.setItem('solaris_supabase_url', url.trim());
+  if (key && typeof localStorage !== 'undefined') localStorage.setItem('solaris_supabase_key', key.trim());
+  supabaseClient = null;
+  return getSupabaseSync();
+}
+
+// Check live connection health
+async function checkSupabaseHealth() {
+  try {
+    const sb = await getSupabase();
+    if (!sb) return { ok: false, error: 'Supabase JS SDK not loaded' };
+    const { data, error } = await sb.from('orders').select('count', { count: 'exact', head: true });
+    if (error) return { ok: false, error: error.message || 'Database error' };
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message || 'Network unreachable' };
+  }
+}
 
 // Dynamically auto-inject Supabase official SDK if not present in the DOM
 (function initSupabaseScript() {
@@ -279,82 +308,99 @@ async function saveJobApplicationToSupabase(jobData) {
 async function fetchAllOrdersFromSupabase() {
   try {
     const sb = await getSupabase();
-    if (!sb) return null;
+    if (!sb) {
+      // Fallback to local logs
+      return JSON.parse(localStorage.getItem('solaris_orders_log') || '[]');
+    }
     const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
-    return data;
+
+    // Apply any local status overrides
+    const overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
+    return data.map(o => overrides[o.order_number] ? { ...o, status: overrides[o.order_number] } : o);
   } catch (err) {
     console.debug("Fetch orders notice:", err.message || err);
-    return null;
+    return JSON.parse(localStorage.getItem('solaris_orders_log') || '[]');
   }
 }
 
 async function fetchAllReservationsFromSupabase() {
   try {
     const sb = await getSupabase();
-    if (!sb) return null;
+    if (!sb) {
+      return JSON.parse(localStorage.getItem('solaris_reservations_log') || '[]');
+    }
     const { data, error } = await sb.from('reservations').select('*').order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
-    return data;
+
+    const overrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
+    return data.map(r => overrides[r.id] ? { ...r, status: overrides[r.id] } : r);
   } catch (err) {
     console.debug("Fetch reservations notice:", err.message || err);
-    return null;
+    return JSON.parse(localStorage.getItem('solaris_reservations_log') || '[]');
   }
 }
 
 async function fetchAllContactMessagesFromSupabase() {
   try {
     const sb = await getSupabase();
-    if (!sb) return null;
+    if (!sb) return JSON.parse(localStorage.getItem('solaris_contact_log') || '[]');
     const { data, error } = await sb.from('contact_messages').select('*').order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
     return data;
   } catch (err) {
     console.debug("Fetch contact messages notice:", err.message || err);
-    return null;
+    return JSON.parse(localStorage.getItem('solaris_contact_log') || '[]');
   }
 }
 
 async function fetchAllEventInquiriesFromSupabase() {
   try {
     const sb = await getSupabase();
-    if (!sb) return null;
+    if (!sb) return JSON.parse(localStorage.getItem('solaris_events_log') || '[]');
     const { data, error } = await sb.from('event_inquiries').select('*').order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
     return data;
   } catch (err) {
     console.debug("Fetch event inquiries notice:", err.message || err);
-    return null;
+    return JSON.parse(localStorage.getItem('solaris_events_log') || '[]');
   }
 }
 
 async function fetchAllJobApplicationsFromSupabase() {
   try {
     const sb = await getSupabase();
-    if (!sb) return null;
+    if (!sb) return JSON.parse(localStorage.getItem('solaris_careers_log') || '[]');
     const { data, error } = await sb.from('job_applications').select('*').order('created_at', { ascending: false }).limit(100);
     if (error) throw error;
     return data;
   } catch (err) {
     console.debug("Fetch applications notice:", err.message || err);
-    return null;
+    return JSON.parse(localStorage.getItem('solaris_careers_log') || '[]');
   }
 }
 
 async function fetchAllSubscribersFromSupabase() {
   try {
     const sb = await getSupabase();
-    if (!sb) return null;
+    if (!sb) return JSON.parse(localStorage.getItem('solaris_newsletter_log') || '[]');
     const { data, error } = await sb.from('newsletter_subscribers').select('*').order('created_at', { ascending: false }).limit(200);
     if (error) throw error;
     return data;
   } catch (err) {
     console.debug("Fetch subscribers notice:", err.message || err);
-    return null;
+    return JSON.parse(localStorage.getItem('solaris_newsletter_log') || '[]');
   }
 }
 
 async function updateOrderStatusInSupabase(orderNumber, newStatus) {
+  // Always persist status change in local storage so it NEVER reverts on refresh
+  try {
+    const overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
+    overrides[orderNumber] = newStatus;
+    localStorage.setItem('solaris_order_status_overrides', JSON.stringify(overrides));
+  } catch (e) {}
+
   try {
     const sb = await getSupabase();
     if (!sb) return { success: true, localOnly: true };
@@ -368,6 +414,12 @@ async function updateOrderStatusInSupabase(orderNumber, newStatus) {
 }
 
 async function updateReservationStatusInSupabase(resId, newStatus) {
+  try {
+    const overrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
+    overrides[resId] = newStatus;
+    localStorage.setItem('solaris_res_status_overrides', JSON.stringify(overrides));
+  } catch (e) {}
+
   try {
     const sb = await getSupabase();
     if (!sb) return { success: true, localOnly: true };

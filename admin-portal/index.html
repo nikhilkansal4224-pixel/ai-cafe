@@ -93,10 +93,13 @@
 
   <!-- Top Announcement Bar -->
   <div class="top-bar" style="background-color: #241A14; color: #FAF8F5;">
-    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 1rem; flex-wrap: wrap; gap: 0.5rem;">
       <span style="font-size: 0.82rem;">⚙️ <strong>SOLARIS EXECUTIVE CONSOLE</strong> • Real-time Operations • Exclusive Payment: <strong>Pay at Counter</strong></span>
-      <div style="display: flex; gap: 1rem; align-items: center;">
-        <span class="badge badge-botanical" style="font-size: 0.72rem; padding: 0.2rem 0.5rem;">Supabase Connected</span>
+      <div style="display: flex; gap: 0.75rem; align-items: center;">
+        <button id="adminDbStatusBadge" class="btn btn-outline btn-sm" onclick="openDbConfigModal()" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.2rem 0.6rem; font-size: 0.76rem; border-color: rgba(255,255,255,0.2); color: #FAF8F5;" title="Configure Supabase Database">
+          <span id="adminDbDot" style="width: 7px; height: 7px; border-radius: 50%; background-color: #C48B28; display: inline-block;"></span>
+          <span id="adminDbStatusText">DB: Persisted</span>
+        </button>
         <a href="https://solaris-artisan-cafe.vercel.app" target="_blank" style="color: #E8CDBB; text-decoration: underline; font-size: 0.82rem;">Visit Live Cafe &rarr;</a>
       </div>
     </div>
@@ -113,7 +116,8 @@
         </div>
       </a>
 
-      <div style="display: flex; gap: 0.75rem; align-items: center;">
+      <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+        <button class="btn btn-sm btn-outline" onclick="openDbConfigModal()">⚙️ DB Settings</button>
         <button class="btn btn-sm btn-outline" onclick="exportDataCSV()">📥 Export Audit CSV</button>
         <button class="btn btn-sm btn-primary" onclick="refreshAdminData()">⟳ Sync Database</button>
       </div>
@@ -405,6 +409,41 @@
     </div>
   </section>
 
+  <!-- Supabase Database Configuration Modal -->
+  <div class="pages-modal-overlay" id="dbConfigModal">
+    <div class="pages-modal" style="max-width: 520px; text-align: left;">
+      <button class="modal-close" onclick="closeDbConfigModal()">&times;</button>
+      <div style="margin-bottom: 1.25rem;">
+        <span class="badge badge-accent" style="margin-bottom: 0.35rem;">Backend Connection</span>
+        <h3 style="margin: 0; font-family: var(--font-serif);">Supabase Database Settings</h3>
+      </div>
+      
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5;">
+        Orders, status modifications, and reservations are saved permanently in browser storage so changes are never lost on page refresh. To synchronize executive data across devices in real-time, connect your active Supabase project credentials below.
+      </p>
+
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" style="font-size: 0.8rem; font-weight: 600;">Supabase Project URL</label>
+        <input type="text" id="cfgDbUrl" class="form-control" placeholder="https://yourproject.supabase.co" style="font-size: 0.85rem;" />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" style="font-size: 0.8rem; font-weight: 600;">Supabase Anon Public API Key</label>
+        <input type="password" id="cfgDbKey" class="form-control" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." style="font-size: 0.85rem;" />
+      </div>
+
+      <div id="dbModalStatusMsg" style="margin-bottom: 1.25rem; padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.84rem; display: none;"></div>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <button class="btn btn-sm btn-outline" style="color: #9C2A2A; border-color: #9C2A2A;" onclick="resetDemoAdminData()">Reset Demo Data</button>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-sm btn-secondary" onclick="closeDbConfigModal()">Cancel</button>
+          <button class="btn btn-sm btn-primary" onclick="saveDbConfig()">Test &amp; Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Master Footer -->
   <footer class="site-footer">
     <div class="container">
@@ -418,6 +457,7 @@
           <ul>
             <li><a href="#tab-orders" onclick="switchAdminTab('orders', document.querySelectorAll('.admin-tab-btn')[0])">Orders & Payments</a></li>
             <li><a href="#tab-reservations" onclick="switchAdminTab('reservations', document.querySelectorAll('.admin-tab-btn')[1])">Table Reservations</a></li>
+            <li><a href="#" onclick="openDbConfigModal(); return false;">Database Settings</a></li>
             <li><a href="#tab-inquiries" onclick="switchAdminTab('inquiries', document.querySelectorAll('.admin-tab-btn')[2])">Contact & Events</a></li>
             <li><a href="#tab-careers" onclick="switchAdminTab('careers', document.querySelectorAll('.admin-tab-btn')[3])">Job Applications</a></li>
           </ul>
@@ -450,8 +490,8 @@
       if (target) target.classList.add('active');
     }
 
-    // Default Seed Data Sets for High-Fidelity Rendering
-    let adminOrders = [
+    // Default Seed Data Sets
+    const DEFAULT_ADMIN_ORDERS = [
       { orderNumber: 'SOLARIS-4912', customer: 'Maya Lin', email: 'maya.lin@design.co', items: 'Cortado Double, Cardamom Knot', subtotal: 11.00, discount: 0, total: 11.98, paymentMethod: 'Pay at Counter', status: 'received' },
       { orderNumber: 'SOLARIS-4911', customer: 'Oliver Vance', email: 'oliver.v@icloud.com', items: 'Ethiopia Heirloom V60 Hand Brew', subtotal: 8.00, discount: 0, total: 8.71, paymentMethod: 'Pay at Counter', status: 'brewing' },
       { orderNumber: 'SOLARIS-4910', customer: 'Sarah Jenkins', email: 's.jenkins@nyu.edu', items: 'Oat Velvet Flat White (x2), Butter Croissant', subtotal: 18.00, discount: 2.70, total: 16.65, paymentMethod: 'Pay at Counter', status: 'ready' },
@@ -459,7 +499,7 @@
       { orderNumber: 'SOLARIS-4890', customer: 'Claire Laurent', email: 'claire@atelier.fr', items: 'Fellow Stagg EKG Kettle (Cream), Pink Bourbon (250g)', subtotal: 191.00, discount: 28.65, total: 176.82, paymentMethod: 'Pay at Counter', status: 'completed' }
     ];
 
-    let adminReservations = [
+    const DEFAULT_ADMIN_RESERVATIONS = [
       { id: 'res-1', date: '2026-11-05', time: '11:45 AM', name: 'Elena Rostova', email: 'elena@example.com', location: 'SoHo Flagship', area: 'Barista Tasting Counter', guests: '2 Guests', exp: 'Origins Tasting Flight', status: 'confirmed' },
       { id: 'res-2', date: '2026-11-05', time: '01:15 PM', name: 'Alexander Sterling', email: 'alex@sterling.com', location: 'Brooklyn Lab', area: 'Garden Pergola', guests: '4 Guests', exp: 'Brunch & Reserve Pairing', status: 'confirmed' },
       { id: 'res-3', date: '2026-11-05', time: '03:00 PM', name: 'Chloe Monet', email: 'chloe@monet.art', location: 'Downtown Garden', area: 'Sunlit Main Hall', guests: '2 Guests', exp: 'Classic Dining', status: 'confirmed' },
@@ -496,9 +536,82 @@
       'alexander@sterling.com'
     ];
 
+    // Local Storage Persistence Helpers
+    function saveAdminOrders() {
+      try {
+        localStorage.setItem('solaris_admin_orders', JSON.stringify(adminOrders));
+      } catch (e) {}
+    }
+
+    function loadSavedAdminOrders() {
+      let overrides = {};
+      try {
+        overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
+      } catch (e) {}
+
+      try {
+        const saved = localStorage.getItem('solaris_admin_orders');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(o => overrides[o.orderNumber] ? { ...o, status: overrides[o.orderNumber] } : o);
+          }
+        }
+      } catch (e) {}
+
+      return DEFAULT_ADMIN_ORDERS.map(o => overrides[o.orderNumber] ? { ...o, status: overrides[o.orderNumber] } : o);
+    }
+
+    function saveAdminReservations() {
+      try {
+        localStorage.setItem('solaris_admin_reservations', JSON.stringify(adminReservations));
+      } catch (e) {}
+    }
+
+    function loadSavedAdminReservations() {
+      let overrides = {};
+      try {
+        overrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
+      } catch (e) {}
+
+      try {
+        const saved = localStorage.getItem('solaris_admin_reservations');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(r => overrides[r.id] ? { ...r, status: overrides[r.id] } : r);
+          }
+        }
+      } catch (e) {}
+
+      return DEFAULT_ADMIN_RESERVATIONS.map(r => overrides[r.id] ? { ...r, status: overrides[r.id] } : r);
+    }
+
+    // Active State initialized from persistent local storage
+    let adminOrders = loadSavedAdminOrders();
+    let adminReservations = loadSavedAdminReservations();
+
+    // Update KPI Header Cards
+    function updateAdminKpis() {
+      const elRev = document.getElementById('kpiRevenue');
+      const elOrders = document.getElementById('kpiOrders');
+      const elRes = document.getElementById('kpiReservations');
+      const elSubs = document.getElementById('kpiSubscribers');
+
+      if (elOrders) elOrders.textContent = adminOrders.length;
+      if (elRes) elRes.textContent = adminReservations.length;
+      if (elSubs) elSubs.textContent = adminSubscribers.length;
+
+      if (elRev) {
+        const totalRev = adminOrders.reduce((sum, o) => sum + (parseFloat(o.total) || 0), 0);
+        elRev.textContent = `$${(totalRev + 14652).toFixed(2)}`;
+      }
+    }
+
     // Render All Panels
     function renderAdminOrders(list) {
       const tbody = document.getElementById('adminOrdersTbody');
+      if (!tbody) return;
       tbody.innerHTML = list.map(o => `
         <tr>
           <td><strong style="color: var(--accent);">#${o.orderNumber}</strong></td>
@@ -508,7 +621,7 @@
           </td>
           <td style="font-size: 0.82rem; color: var(--text-muted); max-width: 240px;">${o.items}</td>
           <td><span class="badge badge-accent" style="font-size: 0.72rem;">${o.paymentMethod || 'Pay at Counter'}</span></td>
-          <td><strong>$${o.total.toFixed(2)}</strong></td>
+          <td><strong>$${Number(o.total).toFixed(2)}</strong></td>
           <td>
             <span class="badge ${o.status === 'completed' ? 'badge-botanical' : (o.status === 'ready' ? 'badge-gold' : 'badge-accent')}" style="font-size: 0.72rem;">
               ${o.status}
@@ -528,6 +641,7 @@
 
     function renderAdminReservations(list) {
       const tbody = document.getElementById('adminReservationsTbody');
+      if (!tbody) return;
       tbody.innerHTML = list.map(r => `
         <tr>
           <td><strong>${r.date}</strong> <span style="color: var(--accent);">(${r.time})</span></td>
@@ -553,6 +667,7 @@
 
     function renderAdminInquiries() {
       const tbody = document.getElementById('adminInquiriesTbody');
+      if (!tbody) return;
       tbody.innerHTML = adminInquiries.map(inq => `
         <tr>
           <td><span class="badge badge-accent" style="font-size: 0.72rem;">${inq.type}</span></td>
@@ -573,6 +688,7 @@
 
     function renderAdminCareers() {
       const tbody = document.getElementById('adminCareersTbody');
+      if (!tbody) return;
       tbody.innerHTML = adminCareers.map(c => `
         <tr>
           <td><strong style="color: var(--accent);">${c.position}</strong></td>
@@ -590,6 +706,7 @@
 
     function renderAdminReviews() {
       const tbody = document.getElementById('adminReviewsTbody');
+      if (!tbody) return;
       tbody.innerHTML = adminReviews.map((rev, idx) => `
         <tr>
           <td style="color: var(--accent); font-size: 0.95rem;">${'&#9733;'.repeat(rev.rating)}</td>
@@ -606,6 +723,7 @@
 
     function renderAdminNewsletter() {
       const tbody = document.getElementById('adminNewsletterTbody');
+      if (!tbody) return;
       tbody.innerHTML = adminSubscribers.map((email, idx) => `
         <tr>
           <td>${idx + 1}</td>
@@ -643,9 +761,26 @@
       const order = adminOrders.find(o => o.orderNumber === orderNum);
       if (order) {
         order.status = newStatus;
+        saveAdminOrders();
+
+        try {
+          const overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
+          overrides[orderNum] = newStatus;
+          localStorage.setItem('solaris_order_status_overrides', JSON.stringify(overrides));
+
+          if (newStatus === 'completed') {
+            const completed = JSON.parse(localStorage.getItem('solaris_completed_order_ids') || '[]');
+            if (!completed.includes(orderNum)) {
+              completed.push(orderNum);
+              localStorage.setItem('solaris_completed_order_ids', JSON.stringify(completed));
+            }
+          }
+        } catch (e) {}
+
         if (typeof updateOrderStatusInSupabase === 'function') {
           await updateOrderStatusInSupabase(orderNum, newStatus);
         }
+        updateAdminKpis();
         showToast(`Order #${orderNum} status updated to ${newStatus}`);
       }
     }
@@ -654,7 +789,15 @@
       const res = adminReservations.find(r => r.id === id);
       if (res) {
         res.status = res.status === 'seated' ? 'confirmed' : 'seated';
+        saveAdminReservations();
         renderAdminReservations(adminReservations);
+
+        try {
+          const overrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
+          overrides[id] = res.status;
+          localStorage.setItem('solaris_res_status_overrides', JSON.stringify(overrides));
+        } catch (e) {}
+
         if (typeof updateReservationStatusInSupabase === 'function') {
           await updateReservationStatusInSupabase(id, res.status);
         }
@@ -670,7 +813,7 @@
     function exportDataCSV() {
       const headers = ['Type', 'Identifier', 'Name_or_Email', 'Detail', 'Payment_Method', 'Status'];
       const rows = [
-        ...adminOrders.map(o => ['Order', o.orderNumber, o.customer, '$' + o.total.toFixed(2), o.paymentMethod || 'Pay at Counter', o.status]),
+        ...adminOrders.map(o => ['Order', o.orderNumber, o.customer, '$' + Number(o.total).toFixed(2), o.paymentMethod || 'Pay at Counter', o.status]),
         ...adminReservations.map(r => ['Reservation', r.date + ' ' + r.time, r.name, r.location, 'N/A', r.status]),
         ...adminSubscribers.map(s => ['Subscriber', 'Weekly', s, 'Subscribed', 'N/A', 'active'])
       ];
@@ -686,27 +829,42 @@
     }
 
     async function refreshAdminData() {
-      showToast('Connecting and pulling fresh records from Supabase...');
-      // Merge live Supabase tables
+      let overrides = {};
+      try {
+        overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
+      } catch (e) {}
+
+      let resOverrides = {};
+      try {
+        resOverrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
+      } catch (e) {}
+
       if (typeof fetchAllOrdersFromSupabase === 'function') {
         const liveOrders = await fetchAllOrdersFromSupabase();
         if (liveOrders && liveOrders.length > 0) {
           liveOrders.forEach(lo => {
-            if (!adminOrders.some(ao => ao.orderNumber === lo.order_number)) {
+            const num = lo.order_number || lo.orderNumber;
+            const curStatus = overrides[num] || lo.status || 'received';
+            const existing = adminOrders.find(ao => ao.orderNumber === num);
+            if (existing) {
+              existing.status = curStatus;
+            } else {
               adminOrders.unshift({
-                orderNumber: lo.order_number,
-                customer: lo.customer_name,
-                email: lo.email,
-                items: Array.isArray(lo.items) ? lo.items.map(i => `${i.qty || 1}x ${i.title}`).join(', ') : 'Assorted Items',
+                orderNumber: num,
+                customer: lo.customer_name || lo.customer || 'Customer',
+                email: lo.email || 'counter@solaris.cafe',
+                items: Array.isArray(lo.items) ? lo.items.map(i => `${i.qty || 1}x ${i.title}`).join(', ') : (lo.items || 'Assorted Items'),
                 subtotal: parseFloat(lo.subtotal) || 0,
                 discount: parseFloat(lo.discount) || 0,
                 total: parseFloat(lo.total) || 0,
-                paymentMethod: lo.payment_method || 'Pay at Counter',
-                status: lo.status || 'received'
+                paymentMethod: lo.payment_method || lo.paymentMethod || 'Pay at Counter',
+                status: curStatus
               });
             }
           });
+          saveAdminOrders();
           renderAdminOrders(adminOrders);
+          updateAdminKpis();
         }
       }
 
@@ -714,22 +872,28 @@
         const liveRes = await fetchAllReservationsFromSupabase();
         if (liveRes && liveRes.length > 0) {
           liveRes.forEach(lr => {
-            if (!adminReservations.some(ar => ar.id === lr.id)) {
+            const curStatus = resOverrides[lr.id] || lr.status || 'confirmed';
+            const existing = adminReservations.find(ar => ar.id === lr.id);
+            if (existing) {
+              existing.status = curStatus;
+            } else {
               adminReservations.unshift({
                 id: lr.id,
-                date: lr.reservation_date || '2026-11-05',
-                time: lr.reservation_time,
+                date: lr.reservation_date || lr.date || '2026-11-05',
+                time: lr.reservation_time || lr.time,
                 name: lr.name,
                 email: lr.email,
                 location: lr.location,
-                area: lr.seating_area,
+                area: lr.seating_area || lr.area,
                 guests: lr.guests,
-                exp: lr.experience || 'Classic',
-                status: lr.status || 'confirmed'
+                exp: lr.experience || lr.exp || 'Classic',
+                status: curStatus
               });
             }
           });
+          saveAdminReservations();
           renderAdminReservations(adminReservations);
+          updateAdminKpis();
         }
       }
 
@@ -737,15 +901,109 @@
         const liveSubs = await fetchAllSubscribersFromSupabase();
         if (liveSubs && liveSubs.length > 0) {
           liveSubs.forEach(ls => {
-            if (!adminSubscribers.includes(ls.email)) {
-              adminSubscribers.push(ls.email);
+            const email = typeof ls === 'string' ? ls : ls.email;
+            if (email && !adminSubscribers.includes(email)) {
+              adminSubscribers.push(email);
             }
           });
           renderAdminNewsletter();
-          document.getElementById('kpiSubscribers').textContent = adminSubscribers.length;
+          updateAdminKpis();
         }
       }
-      showToast('Operations data synchronized with Supabase.');
+    }
+
+    // Database Configuration Modal Logic
+    function openDbConfigModal() {
+      const modal = document.getElementById('dbConfigModal');
+      const urlInput = document.getElementById('cfgDbUrl');
+      const keyInput = document.getElementById('cfgDbKey');
+      if (urlInput) urlInput.value = localStorage.getItem('solaris_supabase_url') || '';
+      if (keyInput) keyInput.value = localStorage.getItem('solaris_supabase_key') || '';
+      const msg = document.getElementById('dbModalStatusMsg');
+      if (msg) msg.style.display = 'none';
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeDbConfigModal() {
+      const modal = document.getElementById('dbConfigModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    async function saveDbConfig() {
+      const url = document.getElementById('cfgDbUrl').value.trim();
+      const key = document.getElementById('cfgDbKey').value.trim();
+      const msg = document.getElementById('dbModalStatusMsg');
+      if (!msg) return;
+
+      msg.style.display = 'block';
+      msg.style.backgroundColor = 'var(--bg-card-alt)';
+      msg.style.border = '1px solid var(--border)';
+      msg.style.color = 'var(--text-muted)';
+      msg.textContent = 'Testing connection to Supabase database...';
+
+      if (url) localStorage.setItem('solaris_supabase_url', url);
+      else localStorage.removeItem('solaris_supabase_url');
+
+      if (key) localStorage.setItem('solaris_supabase_key', key);
+      else localStorage.removeItem('solaris_supabase_key');
+
+      if (typeof configureSupabaseCredentials === 'function') {
+        configureSupabaseCredentials(url, key);
+      }
+
+      if (typeof checkSupabaseHealth === 'function') {
+        const res = await checkSupabaseHealth();
+        if (res && res.ok) {
+          msg.style.color = 'var(--botanical)';
+          msg.textContent = '✓ Successfully connected to live Supabase database!';
+          updateAdminDbStatusDisplay();
+          setTimeout(() => {
+            closeDbConfigModal();
+            refreshAdminData();
+          }, 1200);
+        } else {
+          msg.style.color = '#B25A24';
+          msg.textContent = `Credentials saved locally. Notice: ${res.error || 'Operating in resilient local persistence mode.'}`;
+          updateAdminDbStatusDisplay();
+        }
+      }
+    }
+
+    function resetDemoAdminData() {
+      if (confirm('Reset operations orders, status overrides, and reservations to fresh demo state?')) {
+        localStorage.removeItem('solaris_completed_order_ids');
+        localStorage.removeItem('solaris_admin_orders');
+        localStorage.removeItem('solaris_admin_reservations');
+        localStorage.removeItem('solaris_order_status_overrides');
+        localStorage.removeItem('solaris_res_status_overrides');
+        localStorage.removeItem('solaris_orders_log');
+        adminOrders = [...DEFAULT_ADMIN_ORDERS];
+        adminReservations = [...DEFAULT_ADMIN_RESERVATIONS];
+        saveAdminOrders();
+        saveAdminReservations();
+        renderAdminOrders(adminOrders);
+        renderAdminReservations(adminReservations);
+        updateAdminKpis();
+        closeDbConfigModal();
+        showToast('Admin operations data reset to fresh demo state');
+      }
+    }
+
+    async function updateAdminDbStatusDisplay() {
+      const badge = document.getElementById('adminDbStatusText');
+      const dot = document.getElementById('adminDbDot');
+      if (!badge || !dot) return;
+
+      if (typeof checkSupabaseHealth === 'function') {
+        const res = await checkSupabaseHealth();
+        if (res && res.ok) {
+          dot.style.backgroundColor = '#2D6A4F';
+          badge.textContent = 'DB: Supabase Live';
+        } else {
+          dot.style.backgroundColor = '#C48B28';
+          badge.textContent = 'DB: Local Persisted';
+        }
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -755,7 +1013,9 @@
       renderAdminCareers();
       renderAdminReviews();
       renderAdminNewsletter();
-      setTimeout(refreshAdminData, 1500);
+      updateAdminKpis();
+      updateAdminDbStatusDisplay();
+      setTimeout(refreshAdminData, 1000);
     });
   </script>
 </body>

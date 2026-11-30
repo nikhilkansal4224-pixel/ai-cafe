@@ -172,11 +172,15 @@
         </div>
       </a>
 
-      <div style="display: flex; align-items: center; gap: 0.75rem;">
+      <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
         <span class="station-meta-badge">
           <span class="live-dot"></span>
           <span>Station Active</span>
         </span>
+        <button id="dbStatusBadge" class="btn btn-outline btn-sm" onclick="openDbConfigModal()" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.65rem; font-size: 0.8rem;" title="Configure Supabase Database">
+          <span id="dbDot" style="width: 8px; height: 8px; border-radius: 50%; background-color: #C48B28; display: inline-block;"></span>
+          <span id="dbStatusText">DB: Persisted</span>
+        </button>
         <select id="stationLocationPicker" class="form-control" style="padding: 0.35rem 0.75rem; font-size: 0.85rem; width: auto;" onchange="handleLocationChange(this.value)">
           <option value="SoHo">SoHo Flagship Bar</option>
           <option value="Brooklyn">Brooklyn Roastery Lab</option>
@@ -398,6 +402,41 @@
     </div>
   </div>
 
+  <!-- Supabase Database Configuration Modal -->
+  <div class="pages-modal-overlay" id="dbConfigModal">
+    <div class="pages-modal" style="max-width: 520px; text-align: left;">
+      <button class="modal-close" onclick="closeDbConfigModal()">&times;</button>
+      <div style="margin-bottom: 1.25rem;">
+        <span class="badge badge-accent" style="margin-bottom: 0.35rem;">Backend Connection</span>
+        <h3 style="margin: 0; font-family: var(--font-serif);">Supabase Database Settings</h3>
+      </div>
+      
+      <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem; line-height: 1.5;">
+        Orders and status updates are saved permanently in local browser storage so completed orders never reappear on refresh. To synchronize orders in real-time across multiple devices and staff, connect your active Supabase project credentials below.
+      </p>
+
+      <div class="form-group" style="margin-bottom: 1rem;">
+        <label class="form-label" style="font-size: 0.8rem; font-weight: 600;">Supabase Project URL</label>
+        <input type="text" id="cfgDbUrl" class="form-control" placeholder="https://yourproject.supabase.co" style="font-size: 0.85rem;" />
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" style="font-size: 0.8rem; font-weight: 600;">Supabase Anon Public API Key</label>
+        <input type="password" id="cfgDbKey" class="form-control" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." style="font-size: 0.85rem;" />
+      </div>
+
+      <div id="dbModalStatusMsg" style="margin-bottom: 1.25rem; padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.84rem; display: none;"></div>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <button class="btn btn-sm btn-outline" style="color: #9C2A2A; border-color: #9C2A2A;" onclick="resetDemoOrders()">Reset Demo Orders</button>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-sm btn-secondary" onclick="closeDbConfigModal()">Cancel</button>
+          <button class="btn btn-sm btn-primary" onclick="saveDbConfig()">Test &amp; Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Master Footer -->
   <footer class="site-footer">
     <div class="container">
@@ -410,6 +449,7 @@
           <h5>Station Controls</h5>
           <ul>
             <li><a href="#" onclick="openRatioTool(); return false;">Grouphead Timer</a></li>
+            <li><a href="#" onclick="openDbConfigModal(); return false;">Database Settings</a></li>
             <li><a href="#" onclick="loadAllTickets(); return false;">Refresh Ticket Queue</a></li>
             <li><a href="#" onclick="loadReservationsList(); return false;">Refresh Table Bookings</a></li>
             <li><a href="#" onclick="simulateNewOrder(); return false;">Simulate Order Ticket</a></li>
@@ -441,7 +481,7 @@
     let isBaristaTimerRunning = false;
 
     // Default Seed / Active Tickets in State
-    let ordersList = [
+    const DEFAULT_BARISTA_ORDERS = [
       {
         orderNumber: 'SOLARIS-4912',
         customerName: 'Maya Lin (Takeaway)',
@@ -479,7 +519,7 @@
       }
     ];
 
-    let reservationsList = [
+    const DEFAULT_BARISTA_RESERVATIONS = [
       {
         id: 'res-101',
         name: 'Elena Rostova',
@@ -509,10 +549,89 @@
       }
     ];
 
+    // Persistence Helpers: Completed Order IDs Tracker
+    function getCompletedOrderIds() {
+      try {
+        return JSON.parse(localStorage.getItem('solaris_completed_order_ids') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function recordOrderCompleted(orderNumber) {
+      try {
+        const completed = getCompletedOrderIds();
+        if (!completed.includes(orderNumber)) {
+          completed.push(orderNumber);
+          localStorage.setItem('solaris_completed_order_ids', JSON.stringify(completed));
+        }
+      } catch (e) {}
+    }
+
+    function saveBaristaOrders() {
+      try {
+        localStorage.setItem('solaris_barista_orders', JSON.stringify(ordersList));
+      } catch (e) {}
+    }
+
+    function loadSavedBaristaOrders() {
+      const completedIds = getCompletedOrderIds();
+      let overrides = {};
+      try {
+        overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
+      } catch (e) {}
+
+      try {
+        const saved = localStorage.getItem('solaris_barista_orders');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            return parsed
+              .filter(t => !completedIds.includes(t.orderNumber) && t.status !== 'completed' && overrides[t.orderNumber] !== 'completed')
+              .map(t => overrides[t.orderNumber] ? { ...t, status: overrides[t.orderNumber] } : t);
+          }
+        }
+      } catch (e) {}
+
+      return DEFAULT_BARISTA_ORDERS
+        .filter(t => !completedIds.includes(t.orderNumber) && overrides[t.orderNumber] !== 'completed')
+        .map(t => overrides[t.orderNumber] ? { ...t, status: overrides[t.orderNumber] } : t);
+    }
+
+    function saveBaristaReservations() {
+      try {
+        localStorage.setItem('solaris_barista_reservations', JSON.stringify(reservationsList));
+      } catch (e) {}
+    }
+
+    function loadSavedBaristaReservations() {
+      let overrides = {};
+      try {
+        overrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
+      } catch (e) {}
+
+      try {
+        const saved = localStorage.getItem('solaris_barista_reservations');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(r => overrides[r.id] ? { ...r, status: overrides[r.id] } : r);
+          }
+        }
+      } catch (e) {}
+
+      return DEFAULT_BARISTA_RESERVATIONS.map(r => overrides[r.id] ? { ...r, status: overrides[r.id] } : r);
+    }
+
+    // Active in-memory state initialized from persistent storage
+    let ordersList = loadSavedBaristaOrders();
+    let reservationsList = loadSavedBaristaReservations();
+
     // Live Clock
     function updateClock() {
       const now = new Date();
-      document.getElementById('stationClock').textContent = now.toLocaleTimeString();
+      const el = document.getElementById('stationClock');
+      if (el) el.textContent = now.toLocaleTimeString();
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -520,7 +639,7 @@
     function toggleSound() {
       soundEnabled = !soundEnabled;
       const btn = document.getElementById('soundToggleBtn');
-      btn.textContent = soundEnabled ? '🔔 Sound: On' : '🔕 Sound: Off';
+      if (btn) btn.textContent = soundEnabled ? '🔔 Sound: On' : '🔕 Sound: Off';
       showToast(soundEnabled ? 'Chime sound notifications enabled' : 'Chime notifications muted');
     }
 
@@ -549,6 +668,7 @@
       const listReceived = document.getElementById('listReceived');
       const listBrewing = document.getElementById('listBrewing');
       const listReady = document.getElementById('listReady');
+      if (!listReceived || !listBrewing || !listReady) return;
 
       listReceived.innerHTML = '';
       listBrewing.innerHTML = '';
@@ -560,14 +680,14 @@
         const card = document.createElement('div');
         card.className = 'ticket-card';
 
-        const itemsHtml = ticket.items.map(it => `
+        const itemsHtml = (ticket.items || []).map(it => `
           <div class="ticket-item-row">
-            <span><strong>${it.qty || 1}x</strong> ${it.title}</span>
+            <span><strong>${it.qty || 1}x</strong> ${it.title || 'Specialty Item'}</span>
             <span style="font-size: 0.78rem;">${it.size || ''}</span>
           </div>
         `).join('');
 
-        const paymentBadge = `<div style="font-size: 0.75rem; color: var(--accent); font-weight: 600; margin-top: 0.25rem;">💵 Pay at Counter ($${ticket.total ? ticket.total.toFixed(2) : 'Due at Handoff'})</div>`;
+        const paymentBadge = `<div style="font-size: 0.75rem; color: var(--accent); font-weight: 600; margin-top: 0.25rem;">💵 Pay at Counter ($${ticket.total ? Number(ticket.total).toFixed(2) : 'Due at Handoff'})</div>`;
 
         let actionBtns = '';
         if (ticket.status === 'received') {
@@ -622,16 +742,25 @@
         }
       });
 
-      document.getElementById('countColReceived').textContent = cRec;
-      document.getElementById('countColBrewing').textContent = cBrew;
-      document.getElementById('countColReady').textContent = cReady;
-      document.getElementById('activeTicketsCount').textContent = cRec + cBrew + cReady;
+      const elRec = document.getElementById('countColReceived');
+      const elBrew = document.getElementById('countColBrewing');
+      const elRdy = document.getElementById('countColReady');
+      const elActive = document.getElementById('activeTicketsCount');
+
+      if (elRec) elRec.textContent = cRec;
+      if (elBrew) elBrew.textContent = cBrew;
+      if (elRdy) elRdy.textContent = cReady;
+      if (elActive) elActive.textContent = cRec + cBrew + cReady;
     }
 
     async function advanceTicket(orderNumber, newStatus) {
+      if (newStatus === 'completed') {
+        return completeTicket(orderNumber);
+      }
       const ticket = ordersList.find(t => t.orderNumber === orderNumber);
       if (ticket) {
         ticket.status = newStatus;
+        saveBaristaOrders();
         playChime();
         renderTickets();
         if (typeof updateOrderStatusInSupabase === 'function') {
@@ -645,13 +774,15 @@
       const idx = ordersList.findIndex(t => t.orderNumber === orderNumber);
       if (idx !== -1) {
         ordersList.splice(idx, 1);
-        playChime();
-        renderTickets();
-        if (typeof updateOrderStatusInSupabase === 'function') {
-          await updateOrderStatusInSupabase(orderNumber, 'completed');
-        }
-        showToast(`Order #${orderNumber} payment collected & fulfilled!`);
       }
+      recordOrderCompleted(orderNumber);
+      saveBaristaOrders();
+      playChime();
+      renderTickets();
+      if (typeof updateOrderStatusInSupabase === 'function') {
+        await updateOrderStatusInSupabase(orderNumber, 'completed');
+      }
+      showToast(`Order #${orderNumber} payment collected & fulfilled!`);
     }
 
     function simulateNewOrder() {
@@ -670,6 +801,7 @@
         items: itemsSample
       };
       ordersList.unshift(newTicket);
+      saveBaristaOrders();
       playChime();
       renderTickets();
       showToast(`New incoming ticket #${newNum} received (Pay at Counter)!`);
@@ -699,13 +831,15 @@
           </td>
         </tr>
       `).join('');
-      document.getElementById('activeReservationsCount').textContent = reservationsList.length;
+      const elCount = document.getElementById('activeReservationsCount');
+      if (elCount) elCount.textContent = reservationsList.length;
     }
 
     async function seatReservation(id) {
       const res = reservationsList.find(r => r.id === id);
       if (res) {
         res.status = 'seated';
+        saveBaristaReservations();
         renderReservations();
         playChime();
         if (typeof updateReservationStatusInSupabase === 'function') {
@@ -716,45 +850,185 @@
     }
 
     async function loadAllTickets() {
+      const completedIds = getCompletedOrderIds();
+      let overrides = {};
+      try {
+        overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
+      } catch (e) {}
+
       if (typeof fetchAllOrdersFromSupabase === 'function') {
         const sbOrders = await fetchAllOrdersFromSupabase();
         if (sbOrders && sbOrders.length > 0) {
+          let hasChanges = false;
           sbOrders.forEach(o => {
-            if (!ordersList.some(existing => existing.orderNumber === o.order_number)) {
+            const num = o.order_number || o.orderNumber;
+            const currentStatus = overrides[num] || o.status || 'received';
+
+            // Filter out completed orders permanently
+            if (completedIds.includes(num) || currentStatus === 'completed') {
+              const existingIdx = ordersList.findIndex(existing => existing.orderNumber === num);
+              if (existingIdx !== -1) {
+                ordersList.splice(existingIdx, 1);
+                hasChanges = true;
+              }
+              return;
+            }
+
+            const existing = ordersList.find(e => e.orderNumber === num);
+            if (existing) {
+              if (existing.status !== currentStatus) {
+                existing.status = currentStatus;
+                hasChanges = true;
+              }
+            } else {
               ordersList.push({
-                orderNumber: o.order_number,
-                customerName: o.customer_name || 'Counter Order',
-                status: o.status || 'received',
+                orderNumber: num,
+                customerName: o.customer_name || o.customerName || 'Counter Order',
+                status: currentStatus,
                 timeAgo: 'Recent',
-                paymentMethod: o.payment_method || 'Pay at Counter',
+                paymentMethod: o.payment_method || o.paymentMethod || 'Pay at Counter',
                 total: parseFloat(o.total) || 0,
                 items: Array.isArray(o.items) ? o.items : []
               });
+              hasChanges = true;
             }
           });
-          renderTickets();
+          if (hasChanges) {
+            saveBaristaOrders();
+            renderTickets();
+          }
         }
       }
     }
 
     async function loadReservationsList() {
+      let overrides = {};
+      try {
+        overrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
+      } catch (e) {}
+
       if (typeof fetchAllReservationsFromSupabase === 'function') {
         const sbRes = await fetchAllReservationsFromSupabase();
         if (sbRes && sbRes.length > 0) {
+          let hasChanges = false;
           sbRes.forEach(r => {
-            if (!reservationsList.some(existing => existing.id === r.id)) {
+            const curStatus = overrides[r.id] || r.status || 'confirmed';
+            const existing = reservationsList.find(e => e.id === r.id);
+            if (existing) {
+              if (existing.status !== curStatus) {
+                existing.status = curStatus;
+                hasChanges = true;
+              }
+            } else {
               reservationsList.push({
                 id: r.id,
                 name: r.name,
-                time: r.reservation_time,
+                time: r.reservation_time || r.time,
                 guests: r.guests,
-                seatingArea: r.seating_area,
+                seatingArea: r.seating_area || r.seatingArea,
                 experience: r.experience,
-                status: r.status || 'confirmed'
+                status: curStatus
               });
+              hasChanges = true;
             }
           });
-          renderReservations();
+          if (hasChanges) {
+            saveBaristaReservations();
+            renderReservations();
+          }
+        }
+      }
+    }
+
+    // Database Configuration Modal Logic
+    function openDbConfigModal() {
+      const modal = document.getElementById('dbConfigModal');
+      const urlInput = document.getElementById('cfgDbUrl');
+      const keyInput = document.getElementById('cfgDbKey');
+      if (urlInput) urlInput.value = localStorage.getItem('solaris_supabase_url') || '';
+      if (keyInput) keyInput.value = localStorage.getItem('solaris_supabase_key') || '';
+      const msg = document.getElementById('dbModalStatusMsg');
+      if (msg) msg.style.display = 'none';
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeDbConfigModal() {
+      const modal = document.getElementById('dbConfigModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    async function saveDbConfig() {
+      const url = document.getElementById('cfgDbUrl').value.trim();
+      const key = document.getElementById('cfgDbKey').value.trim();
+      const msg = document.getElementById('dbModalStatusMsg');
+      if (!msg) return;
+
+      msg.style.display = 'block';
+      msg.style.backgroundColor = 'var(--bg-card-alt)';
+      msg.style.border = '1px solid var(--border)';
+      msg.style.color = 'var(--text-muted)';
+      msg.textContent = 'Testing connection to Supabase database...';
+
+      if (url) localStorage.setItem('solaris_supabase_url', url);
+      else localStorage.removeItem('solaris_supabase_url');
+
+      if (key) localStorage.setItem('solaris_supabase_key', key);
+      else localStorage.removeItem('solaris_supabase_key');
+
+      if (typeof configureSupabaseCredentials === 'function') {
+        configureSupabaseCredentials(url, key);
+      }
+
+      if (typeof checkSupabaseHealth === 'function') {
+        const res = await checkSupabaseHealth();
+        if (res && res.ok) {
+          msg.style.color = 'var(--botanical)';
+          msg.textContent = '✓ Successfully connected to live Supabase database!';
+          updateDbStatusDisplay();
+          setTimeout(() => {
+            closeDbConfigModal();
+            loadAllTickets();
+          }, 1200);
+        } else {
+          msg.style.color = '#B25A24';
+          msg.textContent = `Credentials saved locally. Notice: ${res.error || 'Operating in resilient local persistence mode.'}`;
+          updateDbStatusDisplay();
+        }
+      }
+    }
+
+    function resetDemoOrders() {
+      if (confirm('Reset order queue and table bookings to fresh demo state?')) {
+        localStorage.removeItem('solaris_completed_order_ids');
+        localStorage.removeItem('solaris_barista_orders');
+        localStorage.removeItem('solaris_barista_reservations');
+        localStorage.removeItem('solaris_order_status_overrides');
+        localStorage.removeItem('solaris_res_status_overrides');
+        localStorage.removeItem('solaris_orders_log');
+        ordersList = [...DEFAULT_BARISTA_ORDERS];
+        reservationsList = [...DEFAULT_BARISTA_RESERVATIONS];
+        saveBaristaOrders();
+        saveBaristaReservations();
+        renderTickets();
+        renderReservations();
+        closeDbConfigModal();
+        showToast('Barista queue and reservations reset to fresh demo state');
+      }
+    }
+
+    async function updateDbStatusDisplay() {
+      const badge = document.getElementById('dbStatusText');
+      const dot = document.getElementById('dbDot');
+      if (!badge || !dot) return;
+
+      if (typeof checkSupabaseHealth === 'function') {
+        const res = await checkSupabaseHealth();
+        if (res && res.ok) {
+          dot.style.backgroundColor = '#2D6A4F';
+          badge.textContent = 'DB: Supabase Live';
+        } else {
+          dot.style.backgroundColor = '#C48B28';
+          badge.textContent = 'DB: Local Persisted';
         }
       }
     }
@@ -814,7 +1088,8 @@
     document.addEventListener('DOMContentLoaded', () => {
       renderTickets();
       renderReservations();
-      setTimeout(loadAllTickets, 1200);
+      updateDbStatusDisplay();
+      setTimeout(loadAllTickets, 1000);
       setTimeout(loadReservationsList, 1500);
     });
   </script>
