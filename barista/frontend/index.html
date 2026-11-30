@@ -486,26 +486,38 @@
     // Default Seed / Active Tickets in State
     const DEFAULT_BARISTA_ORDERS = [
       {
-        orderNumber: 'SOLARIS-4911',
-        customerName: 'Oliver Vance (Table #4)',
-        status: 'brewing',
-        timeAgo: '5m ago',
+        orderNumber: 'SOLARIS-5001',
+        customerName: 'Liam Chen (Counter Pickup)',
+        status: 'received',
+        timeAgo: 'Just now',
         paymentMethod: 'Pay at Counter',
-        total: 8.71,
+        total: 14.50,
         items: [
-          { title: 'Ethiopia Heirloom V60 Hand Brew', size: '10oz Carafe', grind: 'Slow Drip', qty: 1 }
+          { title: 'Oat Milk Flat White', size: '8oz', grind: 'Oat Milk', qty: 1 },
+          { title: 'Pain au Chocolat', size: 'Bakery', grind: 'Warm', qty: 1 }
         ]
       },
       {
-        orderNumber: 'SOLARIS-4910',
-        customerName: 'Sarah Jenkins (Counter)',
-        status: 'ready',
-        timeAgo: '7m ago',
+        orderNumber: 'SOLARIS-5002',
+        customerName: 'Sophia Patel (Table #3)',
+        status: 'brewing',
+        timeAgo: '3m ago',
         paymentMethod: 'Pay at Counter',
-        total: 16.65,
+        total: 9.50,
         items: [
-          { title: 'Oat Velvet Flat White', size: '6oz', grind: 'Oat Milk', qty: 2 },
-          { title: 'Isigny Butter Croissant', size: '1 Piece', grind: 'Fresh Baked', qty: 1 }
+          { title: 'Ethiopia Yirgacheffe V60 Hand Brew', size: '10oz Carafe', grind: 'Slow Drip', qty: 1 }
+        ]
+      },
+      {
+        orderNumber: 'SOLARIS-5003',
+        customerName: 'Marcus Vance (Handoff)',
+        status: 'ready',
+        timeAgo: '6m ago',
+        paymentMethod: 'Pay at Counter',
+        total: 11.80,
+        items: [
+          { title: 'Cortado Double', size: '4oz', grind: 'Whole Milk', qty: 1 },
+          { title: 'Cardamom Brown Sugar Knot', size: 'Bakery', grind: 'Fresh Baked', qty: 1 }
         ]
       }
     ];
@@ -857,8 +869,12 @@
 
       if (typeof fetchAllOrdersFromSupabase === 'function') {
         const sbOrders = await fetchAllOrdersFromSupabase();
-        if (sbOrders && sbOrders.length > 0) {
-          let hasChanges = false;
+        if (sbOrders && Array.isArray(sbOrders)) {
+          const liveNums = new Set(sbOrders.map(o => o.order_number || o.orderNumber));
+          const prevLen = ordersList.length;
+          ordersList = ordersList.filter(ticket => liveNums.has(ticket.orderNumber));
+          let hasChanges = ordersList.length !== prevLen;
+
           sbOrders.forEach(o => {
             const num = o.order_number || o.orderNumber;
             const currentStatus = overrides[num] || o.status || 'received';
