@@ -780,13 +780,11 @@
           }
         } catch (e) {}
 
-        // Broadcast change across all portals and domains immediately
-        if (window.SolarisSync) {
-          window.SolarisSync.updateOrderStatus(orderNum, newStatus);
-        }
-
+        // Single unified call: updates Supabase and broadcasts to cross-portal sync with zero recursion
         if (typeof updateOrderStatusInSupabase === 'function') {
           await updateOrderStatusInSupabase(orderNum, newStatus);
+        } else if (window.SolarisSync) {
+          window.SolarisSync.updateOrderStatus(orderNum, newStatus);
         }
         renderAdminOrders(adminOrders);
         updateAdminKpis();
@@ -1066,10 +1064,10 @@
       updateAdminKpis();
       updateAdminDbStatusDisplay();
 
-      // Trigger automatic background sync from live Supabase database
+      // Trigger single initial background sync from live Supabase database
       setTimeout(() => {
         refreshAdminData();
-      }, 500);
+      }, 350);
 
       // Listen to live cross-portal synchronization events from Barista or other tabs
       if (window.SolarisSync) {
@@ -1097,10 +1095,8 @@
             updateAdminKpis();
           }
         });
-        window.SolarisSync.startPolling(2500);
+        window.SolarisSync.startPolling(4000);
       }
-
-      setTimeout(refreshAdminData, 1000);
     });
   </script>
 </body>

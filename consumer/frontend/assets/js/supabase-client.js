@@ -37,6 +37,9 @@ let supabaseClient = null;
 (async function initRuntimeEnv() {
   if (typeof window === 'undefined') return;
 
+  // If already loaded by env-config.js, avoid unnecessary 404 network fetches
+  if (window.ENV_SUPABASE_URL && window.ENV_SUPABASE_ANON_KEY) return;
+
   // 1. Try reading from serverless API route /api/env
   try {
     const res = await fetch('/api/env');
@@ -356,40 +359,80 @@ async function saveJobApplicationToSupabase(jobData) {
 // ----------------------------------------------------------------------------
 // 8. Administrative Queries & Barista Status Updates
 // ----------------------------------------------------------------------------
-async function fetchAllOrdersFromSupabase() {
-  try {
-    const sb = await getSupabase();
-    if (!sb) {
-      // Fallback to local logs
-      return JSON.parse(localStorage.getItem('solaris_orders_log') || '[]');
-    }
-    const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(100);
-    if (error) throw error;
+let activeFetchOrdersPromise = null;
+let lastOrdersFetchTime = 0;
+let cachedOrdersData = null;
 
-    // Apply any local status overrides
-    const overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
-    return data.map(o => overrides[o.order_number] ? { ...o, status: overrides[o.order_number] } : o);
-  } catch (err) {
-    console.debug("Fetch orders notice:", err.message || err);
-    return JSON.parse(localStorage.getItem('solaris_orders_log') || '[]');
+async function fetchAllOrdersFromSupabase(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && cachedOrdersData && (now - lastOrdersFetchTime < 2500)) {
+    return cachedOrdersData;
   }
+  if (activeFetchOrdersPromise) {
+    return activeFetchOrdersPromise;
+  }
+
+  activeFetchOrdersPromise = (async () => {
+    try {
+      const sb = await getSupabase();
+      if (!sb) {
+        return JSON.parse(localStorage.getItem('solaris_orders_log') || '[]');
+      }
+      const { data, error } = await sb.from('orders').select('*').order('created_at', { ascending: false }).limit(100);
+      if (error) throw error;
+
+      const overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
+      const mapped = data.map(o => overrides[o.order_number] ? { ...o, status: overrides[o.order_number] } : o);
+      cachedOrdersData = mapped;
+      lastOrdersFetchTime = Date.now();
+      return mapped;
+    } catch (err) {
+      console.debug("Fetch orders notice:", err.message || err);
+      return JSON.parse(localStorage.getItem('solaris_orders_log') || '[]');
+    } finally {
+      activeFetchOrdersPromise = null;
+    }
+  })();
+
+  return activeFetchOrdersPromise;
 }
 
-async function fetchAllReservationsFromSupabase() {
-  try {
-    const sb = await getSupabase();
-    if (!sb) {
-      return JSON.parse(localStorage.getItem('solaris_reservations_log') || '[]');
-    }
-    const { data, error } = await sb.from('reservations').select('*').order('created_at', { ascending: false }).limit(100);
-    if (error) throw error;
+let activeFetchResPromise = null;
+let lastResFetchTime = 0;
+let cachedResData = null;
 
-    const overrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
-    return data.map(r => overrides[r.id] ? { ...r, status: overrides[r.id] } : r);
-  } catch (err) {
-    console.debug("Fetch reservations notice:", err.message || err);
-    return JSON.parse(localStorage.getItem('solaris_reservations_log') || '[]');
+async function fetchAllReservationsFromSupabase(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && cachedResData && (now - lastResFetchTime < 2500)) {
+    return cachedResData;
   }
+  if (activeFetchResPromise) {
+    return activeFetchResPromise;
+  }
+
+  activeFetchResPromise = (async () => {
+    try {
+      const sb = await getSupabase();
+      if (!sb) {
+        return JSON.parse(localStorage.getItem('solaris_reservations_log') || '[]');
+      }
+      const { data, error } = await sb.from('reservations').select('*').order('created_at', { ascending: false }).limit(100);
+      if (error) throw error;
+
+      const overrides = JSON.parse(localStorage.getItem('solaris_res_status_overrides') || '{}');
+      const mapped = data.map(r => overrides[r.id] ? { ...r, status: overrides[r.id] } : r);
+      cachedResData = mapped;
+      lastResFetchTime = Date.now();
+      return mapped;
+    } catch (err) {
+      console.debug("Fetch reservations notice:", err.message || err);
+      return JSON.parse(localStorage.getItem('solaris_reservations_log') || '[]');
+    } finally {
+      activeFetchResPromise = null;
+    }
+  })();
+
+  return activeFetchResPromise;
 }
 
 async function fetchAllContactMessagesFromSupabase() {
@@ -444,7 +487,14 @@ async function fetchAllSubscribersFromSupabase() {
   }
 }
 
-async function updateOrderStatusInSupabase(orderNumber, newStatus) {
+const pendingStatusUpdates = new Set();
+async function updateOrderStatusInSupabase(orderNumber, newStatus, fromSync = false) {
+  const updateKey = `${orderNumber}:${newStatus}`;
+  if (pendingStatusUpdates.has(updateKey)) {
+    return { success: true, deduped: true };
+  }
+  pendingStatusUpdates.add(updateKey);
+
   // Always persist status change in local storage so it NEVER reverts on refresh
   try {
     const overrides = JSON.parse(localStorage.getItem('solaris_order_status_overrides') || '{}');
@@ -467,8 +517,13 @@ async function updateOrderStatusInSupabase(orderNumber, newStatus) {
     }
   } catch (e) {}
 
-  if (typeof window !== 'undefined' && window.SolarisSync && typeof window.SolarisSync.updateOrderStatus === 'function') {
-    window.SolarisSync.updateOrderStatus(orderNumber, newStatus);
+  // Invalidate cached orders data so subsequent queries fetch fresh data
+  cachedOrdersData = null;
+  lastOrdersFetchTime = 0;
+
+  // Broadcast to cross-window sync bridge without re-triggering this function
+  if (!fromSync && typeof window !== 'undefined' && window.SolarisSync && typeof window.SolarisSync.updateOrderStatus === 'function') {
+    window.SolarisSync.updateOrderStatus(orderNumber, newStatus, true);
   }
 
   try {
@@ -480,6 +535,8 @@ async function updateOrderStatusInSupabase(orderNumber, newStatus) {
   } catch (err) {
     console.warn("Update order status note:", err.message || err);
     return { success: true, localOnly: true, error: err };
+  } finally {
+    setTimeout(() => pendingStatusUpdates.delete(updateKey), 800);
   }
 }
 
@@ -489,6 +546,9 @@ async function updateReservationStatusInSupabase(resId, newStatus) {
     overrides[resId] = newStatus;
     localStorage.setItem('solaris_res_status_overrides', JSON.stringify(overrides));
   } catch (e) {}
+
+  cachedResData = null;
+  lastResFetchTime = 0;
 
   try {
     const sb = await getSupabase();

@@ -126,7 +126,7 @@
   const SolarisSync = {
     init: initBridge,
 
-    updateOrderStatus: function (orderNumber, status) {
+    updateOrderStatus: function (orderNumber, status, fromSupabase = false) {
       applyLocalOverride(orderNumber, status);
 
       // Send to bridge
@@ -147,9 +147,9 @@
         } catch (e) {}
       }
 
-      // Supabase fallback update
-      if (typeof updateOrderStatusInSupabase === 'function') {
-        updateOrderStatusInSupabase(orderNumber, status).catch(() => {});
+      // Supabase update only if not already initiated by Supabase
+      if (!fromSupabase && typeof updateOrderStatusInSupabase === 'function') {
+        updateOrderStatusInSupabase(orderNumber, status, true).catch(() => {});
       }
     },
 

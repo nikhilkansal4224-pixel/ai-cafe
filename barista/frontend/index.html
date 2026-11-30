@@ -754,11 +754,12 @@
         saveBaristaOrders();
         playChime();
         renderTickets();
-        if (window.SolarisSync) {
-          window.SolarisSync.updateOrderStatus(orderNumber, newStatus);
-        }
+
+        // Single unified call: updates Supabase and broadcasts to cross-portal sync with zero recursion
         if (typeof updateOrderStatusInSupabase === 'function') {
           await updateOrderStatusInSupabase(orderNumber, newStatus);
+        } else if (window.SolarisSync) {
+          window.SolarisSync.updateOrderStatus(orderNumber, newStatus);
         }
         showToast(`Order #${orderNumber} moved to ${newStatus}`);
       }
@@ -773,11 +774,12 @@
       saveBaristaOrders();
       playChime();
       renderTickets();
-      if (window.SolarisSync) {
-        window.SolarisSync.updateOrderStatus(orderNumber, 'completed');
-      }
+
+      // Single unified call: updates Supabase and broadcasts to cross-portal sync with zero recursion
       if (typeof updateOrderStatusInSupabase === 'function') {
         await updateOrderStatusInSupabase(orderNumber, 'completed');
+      } else if (window.SolarisSync) {
+        window.SolarisSync.updateOrderStatus(orderNumber, 'completed');
       }
       showToast(`Order #${orderNumber} payment collected & fulfilled!`);
     }
@@ -1023,24 +1025,18 @@
       }
     }
 
-    async function updateDbStatusDisplay(retries = 3) {
+    function updateDbStatusDisplay(isLive) {
       const badge = document.getElementById('dbStatusText');
       const dot = document.getElementById('dbDot');
       if (!badge || !dot) return;
 
-      if (typeof checkSupabaseHealth === 'function') {
-        const res = await checkSupabaseHealth();
-        if (res && res.ok) {
-          dot.style.backgroundColor = '#2D6A4F';
-          badge.textContent = 'DB: Supabase Live';
-          return;
-        } else if (retries > 0) {
-          setTimeout(() => updateDbStatusDisplay(retries - 1), 800);
-          return;
-        } else {
-          dot.style.backgroundColor = '#C48B28';
-          badge.textContent = 'DB: Local Persisted';
-        }
+      const live = (typeof isLive === 'boolean') ? isLive : (typeof getSupabaseSync === 'function' && Boolean(getSupabaseSync()));
+      if (live) {
+        dot.style.backgroundColor = '#2D6A4F';
+        badge.textContent = 'DB: Supabase Live';
+      } else {
+        dot.style.backgroundColor = '#C48B28';
+        badge.textContent = 'DB: Local Persisted';
       }
     }
 
@@ -1110,10 +1106,11 @@
       renderReservations();
       updateDbStatusDisplay();
 
-      // Trigger automatic background sync from live Supabase database
+      // Trigger single initial background sync from live Supabase database
       setTimeout(() => {
-        loadAllTickets();
-      }, 500);
+        loadAllTickets().then(() => updateDbStatusDisplay(true));
+        loadReservationsList();
+      }, 350);
 
       // Listen to live cross-portal synchronization events from Admin or other tabs
       if (window.SolarisSync) {
@@ -1156,11 +1153,8 @@
             renderTickets();
           }
         });
-        window.SolarisSync.startPolling(2500);
+        window.SolarisSync.startPolling(4000);
       }
-
-      setTimeout(loadAllTickets, 1000);
-      setTimeout(loadReservationsList, 1500);
     });
   </script>
 </body>
