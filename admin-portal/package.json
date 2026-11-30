@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "npx -y serve -l 5174 .",
     "start": "npx -y serve -l 5174 .",
-    "build": "echo 'Admin Portal assets ready for deployment.'",
+    "build": "node build-env.js",
     "deploy": "npx -y vercel --prod"
   },
   "keywords": ["admin", "dashboard", "cafe", "management", "supabase", "vercel"],

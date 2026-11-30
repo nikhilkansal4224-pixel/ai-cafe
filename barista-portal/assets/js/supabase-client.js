@@ -20,6 +20,40 @@ const SUPABASE_CONFIG = {
 
 let supabaseClient = null;
 
+// Asynchronously resolve environment configuration from /api/env or .env file
+(async function initRuntimeEnv() {
+  if (typeof window === 'undefined') return;
+
+  // 1. Try reading from serverless API route /api/env
+  try {
+    const res = await fetch('/api/env');
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.SUPABASE_URL) {
+        window.ENV_SUPABASE_URL = data.SUPABASE_URL;
+        window.ENV_SUPABASE_ANON_KEY = data.SUPABASE_ANON_KEY;
+        console.log("⚡ Supabase credentials loaded from /api/env:", window.ENV_SUPABASE_URL);
+        supabaseClient = null;
+        return;
+      }
+    }
+  } catch (e) {}
+
+  // 2. Try fetching local .env file if served by local dev server
+  try {
+    const envRes = await fetch('.env');
+    if (envRes.ok) {
+      const text = await envRes.text();
+      const urlM = text.match(/SUPABASE_URL\s*=\s*([^\r\n#]+)/);
+      const keyM = text.match(/SUPABASE_ANON_KEY\s*=\s*([^\r\n#]+)/);
+      if (urlM) window.ENV_SUPABASE_URL = urlM[1].trim();
+      if (keyM) window.ENV_SUPABASE_ANON_KEY = keyM[1].trim();
+      console.log("⚡ Supabase credentials parsed from .env:", window.ENV_SUPABASE_URL);
+      supabaseClient = null;
+    }
+  } catch (e) {}
+})();
+
 // Allow dynamic reconfiguration of credentials
 function configureSupabaseCredentials(url, key) {
   if (url && typeof localStorage !== 'undefined') localStorage.setItem('solaris_supabase_url', url.trim());

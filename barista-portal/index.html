@@ -953,10 +953,20 @@
       const modal = document.getElementById('dbConfigModal');
       const urlInput = document.getElementById('cfgDbUrl');
       const keyInput = document.getElementById('cfgDbKey');
-      if (urlInput) urlInput.value = localStorage.getItem('solaris_supabase_url') || '';
-      if (keyInput) keyInput.value = localStorage.getItem('solaris_supabase_key') || '';
+      const currentUrl = localStorage.getItem('solaris_supabase_url') || (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.url) || window.ENV_SUPABASE_URL || '';
+      const currentKey = localStorage.getItem('solaris_supabase_key') || (typeof SUPABASE_CONFIG !== 'undefined' && SUPABASE_CONFIG.anonKey) || window.ENV_SUPABASE_ANON_KEY || '';
+
+      if (urlInput) urlInput.value = currentUrl;
+      if (keyInput) keyInput.value = currentKey;
+
       const msg = document.getElementById('dbModalStatusMsg');
-      if (msg) msg.style.display = 'none';
+      if (msg) {
+        msg.style.display = 'block';
+        msg.style.backgroundColor = 'var(--bg-card-alt)';
+        msg.style.border = '1px solid var(--border)';
+        msg.style.color = 'var(--text-muted)';
+        msg.innerHTML = `<strong>Active Supabase URL:</strong><br><span style="font-size: 0.8rem; word-break: break-all; color: var(--accent);">${currentUrl || 'Not configured'}</span><br><small style="color: var(--text-light);">Loaded from .env / deployment environment</small>`;
+      }
       if (modal) modal.classList.add('open');
     }
 

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "npx -y serve -l 5175 .",
     "start": "npx -y serve -l 5175 .",
-    "build": "echo 'Barista Portal assets ready for deployment.'",
+    "build": "node build-env.js",
     "deploy": "npx -y vercel --prod"
   },
   "keywords": ["barista", "pos", "kds", "coffee", "live-queue", "supabase", "vercel"],
