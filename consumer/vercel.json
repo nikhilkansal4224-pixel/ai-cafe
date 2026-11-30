@@ -1,0 +1,61 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/backend/api/$1" },
+    { "source": "/", "destination": "/frontend/index.html" },
+    { "source": "/menu", "destination": "/frontend/menu.html" },
+    { "source": "/roastery", "destination": "/frontend/roastery.html" },
+    { "source": "/shop", "destination": "/frontend/shop.html" },
+    { "source": "/product-detail", "destination": "/frontend/product-detail.html" },
+    { "source": "/reservations", "destination": "/frontend/reservations.html" },
+    { "source": "/events", "destination": "/frontend/events.html" },
+    { "source": "/brew-guides", "destination": "/frontend/brew-guides.html" },
+    { "source": "/subscriptions", "destination": "/frontend/subscriptions.html" },
+    { "source": "/about", "destination": "/frontend/about.html" },
+    { "source": "/locations", "destination": "/frontend/locations.html" },
+    { "source": "/team", "destination": "/frontend/team.html" },
+    { "source": "/sustainability", "destination": "/frontend/sustainability.html" },
+    { "source": "/careers", "destination": "/frontend/careers.html" },
+    { "source": "/reviews", "destination": "/frontend/reviews.html" },
+    { "source": "/blog", "destination": "/frontend/blog.html" },
+    { "source": "/blog-post", "destination": "/frontend/blog-post.html" },
+    { "source": "/loyalty", "destination": "/frontend/loyalty.html" },
+    { "source": "/gift-cards", "destination": "/frontend/gift-cards.html" },
+    { "source": "/faq", "destination": "/frontend/faq.html" },
+    { "source": "/contact", "destination": "/frontend/contact.html" },
+    { "source": "/cart", "destination": "/frontend/cart.html" },
+    { "source": "/storage-bridge", "destination": "/frontend/storage-bridge.html" },
+    { "source": "/(.*)", "destination": "/frontend/$1" }
+  ],
+  "headers": [
+    {
+      "source": "/storage-bridge(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors *" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    },
+    {
+      "source": "/assets/js/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=3600, stale-while-revalidate" }
+      ]
+    }
+  ]
+}

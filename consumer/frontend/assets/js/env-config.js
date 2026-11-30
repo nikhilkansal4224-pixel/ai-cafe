@@ -1,5 +1,5 @@
 /**
- * SOLARIS CAFE - RUNTIME ENVIRONMENT CONFIGURATION
+ * SOLARIS CAFE CONSUMER - RUNTIME ENVIRONMENT CONFIGURATION
  * Generated from .env and deployment environment variables.
  */
 (function() {

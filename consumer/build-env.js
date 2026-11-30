@@ -22,7 +22,7 @@ envKey = envKey || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSI
 envPub = envPub || "sb_publishable_uza-eUCNyqumN8ii17c4cw_pyy9Ihva";
 
 const outContent = `/**
- * SOLARIS CAFE - RUNTIME ENVIRONMENT CONFIGURATION
+ * SOLARIS CAFE CONSUMER - RUNTIME ENVIRONMENT CONFIGURATION
  * Generated from .env and deployment environment variables.
  */
 (function() {
@@ -32,7 +32,7 @@ const outContent = `/**
 })();
 `;
 
-const targetPath = path.join(__dirname, 'assets', 'js', 'env-config.js');
+const targetPath = path.join(__dirname, 'frontend', 'assets', 'js', 'env-config.js');
 fs.mkdirSync(path.dirname(targetPath), { recursive: true });
 fs.writeFileSync(targetPath, outContent, 'utf8');
-console.log('✓ assets/js/env-config.js synchronized with .env: ' + envUrl);
+console.log('✓ consumer/frontend/assets/js/env-config.js synchronized with .env: ' + envUrl);

@@ -1,0 +1,14 @@
+{
+  "name": "solaris-barista-portal",
+  "version": "1.0.0",
+  "description": "Solaris Café & Roastery - Live Barista HUD & Order Queue (Frontend + Backend)",
+  "scripts": {
+    "dev": "node build-env.js && npx -y serve -l 5175 frontend",
+    "start": "npx -y serve -l 5175 frontend",
+    "build": "node build-env.js",
+    "deploy": "npx -y vercel --prod"
+  },
+  "keywords": ["barista", "kanban", "cafe", "coffee", "supabase", "vercel"],
+  "author": "Solaris Café",
+  "license": "ISC"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "solaris-cafe-consumer",
+  "version": "1.0.0",
+  "description": "Solaris Café & Roastery - 22-Page Customer Experience & Online Ordering (Frontend + Backend)",
+  "scripts": {
+    "dev": "node build-env.js && npx -y serve -l 5173 frontend",
+    "start": "npx -y serve -l 5173 frontend",
+    "build": "node build-env.js",
+    "deploy": "npx -y vercel --prod"
+  },
+  "keywords": ["cafe", "coffee", "consumer", "ordering", "supabase", "vercel"],
+  "author": "Solaris Café",
+  "license": "ISC"
+}

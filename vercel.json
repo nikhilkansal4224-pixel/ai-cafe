@@ -1,79 +1,57 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/", "destination": "/index.html" },
-    { "source": "/menu", "destination": "/menu.html" },
-    { "source": "/roastery", "destination": "/roastery.html" },
-    { "source": "/shop", "destination": "/shop.html" },
-    { "source": "/product-detail", "destination": "/product-detail.html" },
-    { "source": "/reservations", "destination": "/reservations.html" },
-    { "source": "/events", "destination": "/events.html" },
-    { "source": "/brew-guides", "destination": "/brew-guides.html" },
-    { "source": "/subscriptions", "destination": "/subscriptions.html" },
-    { "source": "/about", "destination": "/about.html" },
-    { "source": "/locations", "destination": "/locations.html" },
-    { "source": "/team", "destination": "/team.html" },
-    { "source": "/sustainability", "destination": "/sustainability.html" },
-    { "source": "/careers", "destination": "/careers.html" },
-    { "source": "/reviews", "destination": "/reviews.html" },
-    { "source": "/blog", "destination": "/blog.html" },
-    { "source": "/blog-post", "destination": "/blog-post.html" },
-    { "source": "/loyalty", "destination": "/loyalty.html" },
-    { "source": "/gift-cards", "destination": "/gift-cards.html" },
-    { "source": "/faq", "destination": "/faq.html" },
-    { "source": "/contact", "destination": "/contact.html" },
-    { "source": "/cart", "destination": "/cart.html" },
-    { "source": "/admin", "destination": "/admin-portal/index.html" },
-    { "source": "/barista", "destination": "/barista-portal/index.html" },
-    { "source": "/storage-bridge", "destination": "/storage-bridge.html" }
+    { "source": "/api/(.*)", "destination": "/consumer/backend/api/$1" },
+    { "source": "/admin", "destination": "/admin/frontend/index.html" },
+    { "source": "/barista", "destination": "/barista/frontend/index.html" },
+    { "source": "/storage-bridge", "destination": "/common/bridge/storage-bridge.html" },
+    { "source": "/", "destination": "/consumer/frontend/index.html" },
+    { "source": "/menu", "destination": "/consumer/frontend/menu.html" },
+    { "source": "/roastery", "destination": "/consumer/frontend/roastery.html" },
+    { "source": "/shop", "destination": "/consumer/frontend/shop.html" },
+    { "source": "/product-detail", "destination": "/consumer/frontend/product-detail.html" },
+    { "source": "/reservations", "destination": "/consumer/frontend/reservations.html" },
+    { "source": "/events", "destination": "/consumer/frontend/events.html" },
+    { "source": "/brew-guides", "destination": "/consumer/frontend/brew-guides.html" },
+    { "source": "/subscriptions", "destination": "/consumer/frontend/subscriptions.html" },
+    { "source": "/about", "destination": "/consumer/frontend/about.html" },
+    { "source": "/locations", "destination": "/consumer/frontend/locations.html" },
+    { "source": "/team", "destination": "/consumer/frontend/team.html" },
+    { "source": "/sustainability", "destination": "/consumer/frontend/sustainability.html" },
+    { "source": "/careers", "destination": "/consumer/frontend/careers.html" },
+    { "source": "/reviews", "destination": "/consumer/frontend/reviews.html" },
+    { "source": "/blog", "destination": "/consumer/frontend/blog.html" },
+    { "source": "/blog-post", "destination": "/consumer/frontend/blog-post.html" },
+    { "source": "/loyalty", "destination": "/consumer/frontend/loyalty.html" },
+    { "source": "/gift-cards", "destination": "/consumer/frontend/gift-cards.html" },
+    { "source": "/faq", "destination": "/consumer/frontend/faq.html" },
+    { "source": "/contact", "destination": "/consumer/frontend/contact.html" },
+    { "source": "/cart", "destination": "/consumer/frontend/cart.html" },
+    { "source": "/assets/(.*)", "destination": "/consumer/frontend/assets/$1" },
+    { "source": "/(.*)", "destination": "/consumer/frontend/$1" }
   ],
   "headers": [
     {
       "source": "/storage-bridge(.*)",
       "headers": [
-        {
-          "key": "Access-Control-Allow-Origin",
-          "value": "*"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "frame-ancestors *"
-        }
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors *" }
       ]
     },
     {
       "source": "/(.*)",
       "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        }
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
       ]
     },
     {
-      "source": "/assets/js/(.*)",
+      "source": "/(.*)\\.js",
       "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/assets/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=3600, stale-while-revalidate"
-        }
+        { "key": "Cache-Control", "value": "no-cache, must-revalidate" }
       ]
     }
   ]

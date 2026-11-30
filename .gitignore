@@ -1,9 +1,15 @@
 .DS_Store
 node_modules
 *.log
+*.har
 .vercel
 .system_generated
-.env
 .env.local
 .env.*.local
+# Explicitly allow project .env files so Vercel deployments have working config
+!.env
+!admin/.env
+!barista/.env
+!consumer/.env
+
 
