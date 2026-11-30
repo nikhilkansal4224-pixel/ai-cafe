@@ -13,3 +13,4 @@ node_modules
 !consumer/.env
 
 
+.env*
