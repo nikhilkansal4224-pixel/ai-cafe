@@ -495,7 +495,7 @@
 
     // Default Seed Data Sets
     const DEFAULT_ADMIN_ORDERS = [
-      { orderNumber: 'SOLARIS-4912', customer: 'Maya Lin', email: 'maya.lin@design.co', items: 'Cortado Double, Cardamom Knot', subtotal: 11.00, discount: 0, total: 11.98, paymentMethod: 'Pay at Counter', status: 'received' },
+      { orderNumber: 'SOLARIS-4912', customer: 'Maya Lin', email: 'maya.lin@design.co', items: 'Cortado Double, Cardamom Knot', subtotal: 11.00, discount: 0, total: 11.98, paymentMethod: 'Pay at Counter', status: 'completed' },
       { orderNumber: 'SOLARIS-4911', customer: 'Oliver Vance', email: 'oliver.v@icloud.com', items: 'Ethiopia Heirloom V60 Hand Brew', subtotal: 8.00, discount: 0, total: 8.71, paymentMethod: 'Pay at Counter', status: 'brewing' },
       { orderNumber: 'SOLARIS-4910', customer: 'Sarah Jenkins', email: 's.jenkins@nyu.edu', items: 'Oat Velvet Flat White (x2), Butter Croissant', subtotal: 18.00, discount: 2.70, total: 16.65, paymentMethod: 'Pay at Counter', status: 'ready' },
       { orderNumber: 'SOLARIS-4899', customer: 'David Kim', email: 'dkim@firm.com', items: 'Mount Kenya Peaberry Reserve (250g Whole Bean)', subtotal: 28.00, discount: 4.20, total: 25.89, paymentMethod: 'Pay at Counter', status: 'completed' },
@@ -870,25 +870,21 @@
       if (typeof fetchAllOrdersFromSupabase === 'function') {
         const liveOrders = await fetchAllOrdersFromSupabase();
         if (liveOrders && liveOrders.length > 0) {
+          adminOrders = [];
           liveOrders.forEach(lo => {
             const num = lo.order_number || lo.orderNumber;
-            const curStatus = overrides[num] || lo.status || 'received';
-            const existing = adminOrders.find(ao => ao.orderNumber === num);
-            if (existing) {
-              existing.status = curStatus;
-            } else {
-              adminOrders.unshift({
-                orderNumber: num,
-                customer: lo.customer_name || lo.customer || 'Customer',
-                email: lo.email || 'counter@solaris.cafe',
-                items: Array.isArray(lo.items) ? lo.items.map(i => `${i.qty || 1}x ${i.title}`).join(', ') : (lo.items || 'Assorted Items'),
-                subtotal: parseFloat(lo.subtotal) || 0,
-                discount: parseFloat(lo.discount) || 0,
-                total: parseFloat(lo.total) || 0,
-                paymentMethod: lo.payment_method || lo.paymentMethod || 'Pay at Counter',
-                status: curStatus
-              });
-            }
+            const curStatus = lo.status || 'received';
+            adminOrders.push({
+              orderNumber: num,
+              customer: lo.customer_name || lo.customer || 'Customer',
+              email: lo.email || 'counter@solaris.cafe',
+              items: Array.isArray(lo.items) ? lo.items.map(i => `${i.qty || 1}x ${i.title || i.name}`).join(', ') : (lo.items || 'Assorted Items'),
+              subtotal: parseFloat(lo.subtotal) || 0,
+              discount: parseFloat(lo.discount) || 0,
+              total: parseFloat(lo.total) || 0,
+              paymentMethod: lo.payment_method || lo.paymentMethod || 'Pay at Counter',
+              status: curStatus
+            });
           });
           saveAdminOrders();
           renderAdminOrders(adminOrders);
