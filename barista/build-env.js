@@ -17,9 +17,9 @@ if (fs.existsSync(envPath)) {
   if (pubMatch && !process.env.SUPABASE_PUBLISHABLE_KEY) envPub = pubMatch[1].trim();
 }
 
-envUrl = envUrl || "https://ethjhohikzkjkvbqzvgm.supabase.co";
-envKey = envKey || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0aGpob2hpa3pramt2YnF6dmdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5OTUwODAsImV4cCI6MjEwNzU3MTA4MH0.qYb1h9R2cbm76tJYzF6gxEfi2MlI2KKE7Usf9SeA1-E";
-envPub = envPub || "sb_publishable_uza-eUCNyqumN8ii17c4cw_pyy9Ihva";
+envUrl = envUrl || "https://uufvqkkcoorygvktbagu.supabase.co";
+envKey = envKey || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1ZnZxa2tjb29yeWd2a3RiYWd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4NzAyNzcsImV4cCI6MjEwOTQ0NjI3N30.bLfcD_cyc59dMQIq00EnBVLgnA7wnOoxydmYe5wvN8g";
+envPub = envPub || "sb_publishable_TUIykmgXJdDdegxhkGm4Tg_Oky_myKQ";
 
 const outContent = `/**
  * SOLARIS CAFE BARISTA - RUNTIME ENVIRONMENT CONFIGURATION

@@ -9,12 +9,12 @@ const SUPABASE_CONFIG = {
   get url() {
     return (typeof localStorage !== 'undefined' && localStorage.getItem('solaris_supabase_url')) ||
            (typeof window !== 'undefined' && window.ENV_SUPABASE_URL) ||
-           "https://ethjhohikzkjkvbqzvgm.supabase.co";
+           "https://uufvqkkcoorygvktbagu.supabase.co";
   },
   get anonKey() {
     return (typeof localStorage !== 'undefined' && localStorage.getItem('solaris_supabase_key')) ||
            (typeof window !== 'undefined' && window.ENV_SUPABASE_ANON_KEY) ||
-           "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0aGpob2hpa3pramt2YnF6dmdtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE5OTUwODAsImV4cCI6MjEwNzU3MTA4MH0.qYb1h9R2cbm76tJYzF6gxEfi2MlI2KKE7Usf9SeA1-E";
+           "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1ZnZxa2tjb29yeWd2a3RiYWd1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4NzAyNzcsImV4cCI6MjEwOTQ0NjI3N30.bLfcD_cyc59dMQIq00EnBVLgnA7wnOoxydmYe5wvN8g";
   }
 };
 
