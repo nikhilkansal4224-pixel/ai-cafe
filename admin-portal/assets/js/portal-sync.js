@@ -5,7 +5,7 @@
  */
 
 (function (window) {
-  const BRIDGE_URL = 'https://solaris-artisan-cafe.vercel.app/storage-bridge.html';
+  const BRIDGE_URL = 'https://solaris-artisan-cafe.vercel.app/storage-bridge';
   const callbacks = [];
   let bridgeIframe = null;
   let isBridgeReady = false;
