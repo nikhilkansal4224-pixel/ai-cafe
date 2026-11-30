@@ -1,16 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "outputDirectory": ".",
+  "outputDirectory": "frontend",
   "cleanUrls": true,
   "trailingSlash": false,
-  "rewrites": [
-    { "source": "/api/(.*)", "destination": "/backend/api/$1" },
-    { "source": "/", "destination": "/frontend/index.html" },
-    { "source": "/storage-bridge", "destination": "/frontend/storage-bridge.html" },
-    { "source": "/(.*)", "destination": "/frontend/$1" }
-  ],
   "headers": [
+    {
+      "source": "/storage-bridge(.*)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors *" }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [
